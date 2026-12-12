@@ -13,9 +13,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}html{background:#061a13}
 body{background:radial-gradient(ellipse at 50% -10%,#1d6b52 0%,var(--night) 55%,#061a13 100%) fixed;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:-240px 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#ffffff90,transparent),radial-gradient(1.5px 1.5px at 120px 80px,#ffffff70,transparent),radial-gradient(2.5px 2.5px at 200px 150px,#ffffff60,transparent),radial-gradient(1.5px 1.5px at 60px 190px,#ffffff80,transparent);background-size:240px 240px;animation:snow 20s linear infinite;opacity:.55;z-index:0}
+body::before{content:"";position:fixed;inset:-240px 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#ffffff90,transparent),radial-gradient(1.5px 1.5px at 120px 80px,#ffffff70,transparent),radial-gradient(2.5px 2.5px at 200px 150px,#ffffff60,transparent),radial-gradient(1.5px 1.5px at 60px 190px,#ffffff80,transparent);background-size:240px 240px;animation:snow 20s linear infinite;opacity:.55;z-index:-1}
 @keyframes snow{to{transform:translateY(240px)}}
-#app{position:relative;z-index:1}
+#app{position:relative}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:#ffffff1c;color:var(--ink);font-weight:800}
 button:hover{filter:brightness(1.1)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -104,6 +104,13 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .drawer.open .dtoggle,.dtoggle:hover{opacity:1}
 .dbody{height:100%;overflow:auto;padding:14px}
 .dwarn{font-size:12px;color:var(--gold);margin:0 0 10px}
+.vid{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;background:#000;z-index:3;opacity:0;pointer-events:none;transition:opacity .4s}
+.vid.show{opacity:1}
+.vov{position:fixed;top:2.5vh;left:3vw;right:3vw;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:2vw;pointer-events:none}
+.vov>*{background:#000000a0;border-radius:999px;padding:.6vh 1.6vw;font-weight:900;font-size:1.8vw}
+.vov .vteam{border:.3vw solid var(--tc)}
+.vov .vtime{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-size:3.4vw;color:var(--gold);min-width:9vw;text-align:center}.vov .vtime.low{color:var(--no)}
+.skiphint{position:fixed;right:2vw;bottom:2vh;z-index:4;font-size:12px;opacity:.5}
 #ytw{position:fixed;right:2vw;bottom:2vh;width:320px;height:180px;z-index:4;border-radius:12px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .3s}
 #ytw.show{opacity:1}
 #ytw iframe{width:100%;height:100%}
@@ -171,6 +178,8 @@ a{color:var(--gold)}
 <body>
 <div id="app"></div>
 <div id="ytw"><div id="yt"></div></div>
+<video id="vintro" class="vid" playsinline preload="auto"></video>
+<video id="vpanto" class="vid" playsinline preload="auto"></video>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>window.mqtt || document.write('<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -244,6 +253,7 @@ const DEFAULT = {
   ],
   panto: { sec: 60, pts: 100, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
   zwl: { pts: 200 },
+  media: { intro: 'intro.mp4', panto: 'pantomime.mp4', pantoVol: 30 },
   finale: { cat: 'Schweizer Erfindungen', q: 'Welcher Schweizer erfand 1875 die Milchschokolade?', a: 'Daniel Peter (mit Kondensmilch von Henri Nestlé)' }
 };
 const TYPES = [['normal','Normale Fragen'],['emoji','Emoji-Rätsel'],['schaetzen','Schätzfragen'],['song','Song-Intro']];
@@ -263,6 +273,7 @@ function normalize(c) {
   if (!Array.isArray(out.panto.terms)) out.panto.terms = d.panto.terms;
   out.zwl = { ...d.zwl, ...(c.zwl || {}) };
   out.finale = { ...d.finale, ...(c.finale || {}) };
+  out.media = { ...d.media, ...(c.media || {}) };
   return out;
 }
 const loadContent = () => normalize(LS.get('wgs-content', null));
@@ -364,7 +375,8 @@ function modPanel(S, C) {
 }
 const MP = {
   lobby: (S, C) => { const ps = Object.values(S.players); return `<div class="mp-card"><div class="mp-k">Angemeldet: ${ps.length} Spieler</div>${[0,1].map(t => `<div><b style="color:${TEAMC[t]}">${esc(tn(C,t))}:</b> ${ps.filter(p => p.team === t).map(p => esc(p.name)).join(', ') || '–'}</div>`).join('')}</div>
-    <p class="note">In der Lobby dürfen alle zum Testen buzzern. Wenn alle drin sind:</p><div class="row"><button class="b2" data-cmd="${A({c:'go',screen:'board'})}">Los geht’s: Brett zeigen</button></div>`; },
+    <p class="note">In der Lobby dürfen alle zum Testen buzzern. Wenn alle drin sind:</p><div class="row"><button class="b2" data-cmd="${A({c:'intro'})}">▶ Intro abspielen</button><button class="b1" data-cmd="${A({c:'go',screen:'board'})}">Direkt zum Brett</button></div><p class="note">Nach dem Intro geht es automatisch zum Brett.</p>`; },
+  intro: () => `<div class="mp-card"><div class="mp-k">Das Intro läuft auf dem Fernseher 🎬</div><div class="note">Danach geht es automatisch zum Brett.</div></div><div class="row"><button data-cmd="${A({c:'go',screen:'board'})}">Intro überspringen</button></div>`,
   board: (S, C) => `<p class="note">Frage antippen, um sie auf dem Fernseher zu öffnen.</p><div class="mp-grid" style="--n:${C.jeopardy.length}">${C.jeopardy.map(c => `<div>${esc(c.name)}</div>`).join('')}${[0,1,2,3,4].map(i => C.jeopardy.map((c, ci) => `<button class="${S.used[ci + '-' + i] ? 'used' : ''}" data-cmd="${A({c:'pick',ci,i})}">${c.clues[i].v}</button>`).join('')).join('')}</div>`,
   clue: (S, C) => {
     const k = S.clue; if (!k) return ''; const cat = C.jeopardy[k.ci], cl = cat.clues[k.i];
@@ -456,6 +468,38 @@ function startTV() {
     try { YTP.loadVideoById({ videoId: id, startSeconds: st, endSeconds: st + (Number(cl.dur) || 8) }); } catch (e) {} }
   function stopSong() { ytWant = null; try { if (ytReady) YTP.stopVideo(); } catch (e) {} songPlaying = false; }
 
+  // ---- Videos (Intro & Pantomime) ----
+  const VI = $('#vintro'), VP = $('#vpanto');
+  let introOk = true, pantoOk = false, pvShown = false, pvTimer = 0, pvHide = 0, lastIntroSrc = '', lastPantoSrc = '';
+  function loadVideos() {
+    if (C.media.intro !== lastIntroSrc) { lastIntroSrc = C.media.intro; introOk = !!C.media.intro; if (introOk) { VI.src = C.media.intro; VI.load(); } }
+    if (C.media.panto !== lastPantoSrc) { lastPantoSrc = C.media.panto; pantoOk = false; if (C.media.panto) { VP.src = C.media.panto; VP.load(); } }
+    VP.volume = Math.max(0, Math.min(1, (Number(C.media.pantoVol) || 0) / 100));
+  }
+  VI.addEventListener('error', () => { introOk = false; if (S.screen === 'intro') { lastHTML = ''; render(); setTimeout(() => { if (S.screen === 'intro') cmd({ c: 'go', screen: 'board' }); }, 2500); } });
+  VI.addEventListener('ended', () => { if (S.screen === 'intro') cmd({ c: 'go', screen: 'board' }); });
+  VP.addEventListener('loadedmetadata', () => { pantoOk = VP.duration > 0; });
+  VP.addEventListener('error', () => { pantoOk = false; });
+  function showIntro(on) {
+    if (on && introOk) { if (!VI.classList.contains('show')) { VI.currentTime = 0; VI.volume = 1; VI.play().catch(() => {}); VI.classList.add('show'); } }
+    else if (VI.classList.contains('show')) { VI.pause(); VI.classList.remove('show'); }
+  }
+  // Das Video endet genau mit der Rundenzeit: bei kürzeren Runden startet es mittendrin, bei längeren wartet es am ersten Bild.
+  function pvStart() {
+    clearTimeout(pvTimer); clearTimeout(pvHide);
+    if (!pantoOk) return;
+    const dur = VP.duration, sec = C.panto.sec;
+    VP.pause(); VP.currentTime = sec >= dur ? 0 : dur - sec;
+    pvShown = true; VP.classList.add('show');
+    if (sec > dur) pvTimer = setTimeout(() => VP.play().catch(() => {}), (sec - dur) * 1000);
+    else VP.play().catch(() => {});
+  }
+  function pvStop(delay) {
+    clearTimeout(pvTimer); clearTimeout(pvHide);
+    const off = () => { VP.pause(); VP.classList.remove('show'); pvShown = false; lastHTML = ''; render(); };
+    if (delay) pvHide = setTimeout(off, delay); else if (pvShown) off();
+  }
+
   // ---- Senden ----
   function playerView(cid) {
     const p = S.players[cid]; const base = { teams: [teamName(0), teamName(1)], scores: S.scores };
@@ -474,6 +518,7 @@ function startTV() {
       if (f.phase === 'bet') { v.kind = 'bet'; v.max = Math.max(0, S.scores[p.team]); v.mine = f.bets[p.team] ?? null; v.prompt = `Euer Einsatz (0 bis ${v.max})`; }
       else if (f.phase === 'q') { v.kind = 'text'; v.prompt = 'Eure Antwort (eine pro Team)'; v.mine = f.answers[p.team] ?? null; }
       else v.msg = f.phase === 'intro' ? 'Das Finale! Gleich setzt ihr Punkte.' : 'Auflösung auf dem Fernseher!'; }
+    if (sc === 'intro') v.msg = 'Film ab! 🎬 Schaut auf den Fernseher';
     if (sc === 'panto') v.msg = S.panto.running ? (p.team === S.panto.team ? 'Raten, raten, raten!' : 'Die anderen sind dran. Psst!') : 'Pantomime';
     if (sc === 'sieger') v.msg = 'Danke fürs Mitspielen! 🎄';
     return v;
@@ -502,6 +547,7 @@ function startTV() {
     const k = S.clue;
     switch (m.c) {
       case 'go': stopSong(); if (m.screen === 'board') S.clue = null; S.screen = m.screen; break;
+      case 'intro': stopSong(); S.screen = 'intro'; if (!introOk) setTimeout(() => { if (S.screen === 'intro') cmd({ c: 'go', screen: 'board' }); }, 2500); break;
       case 'score': S.scores[m.team] += Number(m.d) || 0; break;
       case 'reset': stopSong(); S = freshState(S.players); break;
       case 'pick': if (!C.jeopardy[m.ci]?.clues[m.i]) return; stopSong(); S.clue = { ci: m.ci, i: m.i, open: false, buzz: null, locked: [], est: {}, reveal: false, result: null, win: null }; S.screen = 'clue'; break;
@@ -522,10 +568,10 @@ function startTV() {
       case 'dxreset': S.duell.strikes = 0; break;
       case 'daward': { const d = S.duell; if (d.awarded != null) return; const pot = duellPot(S, C); S.scores[m.team] += pot; d.awarded = m.team; d.won = pot; d.open = false; SND.right(); break; }
       case 'pteam': if (S.panto.running) return; S.panto.team = m.team; S.panto.round = 0; break;
-      case 'pstart': S.panto.running = true; S.panto.endsAt = Date.now() + C.panto.sec * 1000; S.panto.round = 0; break;
+      case 'pstart': S.panto.running = true; S.panto.endsAt = Date.now() + C.panto.sec * 1000; S.panto.round = 0; pvStart(); break;
       case 'pgot': if (!S.panto.running) return; S.scores[S.panto.team] += C.panto.pts; S.panto.round++; S.panto.ti++; SND.right(); break;
       case 'pskip': S.panto.ti++; break;
-      case 'pstop': S.panto.running = false; break;
+      case 'pstop': S.panto.running = false; pvStop(0); break;
       case 'zteam': S.zwl = { team: m.team, votes: {}, open: false, lie: null, awarded: null }; break;
       case 'zopen': Object.assign(S.zwl, { votes: {}, open: true, lie: null, awarded: null }); break;
       case 'zlie': S.zwl.lie = m.n; S.zwl.open = false; break;
@@ -591,7 +637,8 @@ function startTV() {
         ${d.awarded != null ? `<div class="res ok">+${d.won} für ${esc(teamName(d.awarded))}</div>` : ''}</div>
         ${d.xflash && Date.now() - d.xflash < 1500 ? '<div class="bigx">✕</div>' : ''}</section>`;
     },
-    panto: () => { const p = S.panto; return `<section class="center"><div class="clue-head">Pantomime</div><div class="pt" style="--tc:${TEAMC[p.team]}">${esc(teamName(p.team))} ist dran</div>
+    intro: () => `<section class="center"><h1 class="title">Film ab!</h1><div class="sub">${introOk ? '' : 'Kein Intro-Video gefunden (' + esc(C.media.intro) + '). Weiter geht’s zum Brett …'}</div></section><div class="skiphint">Leertaste: Intro überspringen</div>`,
+    panto: () => { const p = S.panto; if (pvShown) return `<div class="vov"><span class="vteam" style="--tc:${TEAMC[p.team]}">${esc(teamName(p.team))} spielt</span><span class="vtime" id="timer">${fmtT(p.running ? p.endsAt - Date.now() : 0)}</span><span>Erraten: ${p.round}</span></div>`; return `<section class="center"><div class="clue-head">Pantomime</div><div class="pt" style="--tc:${TEAMC[p.team]}">${esc(teamName(p.team))} ist dran</div>
       <div class="timer" id="timer">${fmtT(p.running ? p.endsAt - Date.now() : C.panto.sec * 1000)}</div>
       <div class="sub">${p.running ? 'Erraten: <b>' + p.round + '</b> · +' + C.panto.pts + ' pro Begriff' : (p.round ? 'Runde vorbei: <b>' + p.round + '</b> Begriffe erraten!' : 'Eine Person spielt vor, das eigene Team rät. Der Begriff steht auf dem Moderator-Handy.')}</div></section>`; },
     zwl: () => {
@@ -627,6 +674,7 @@ function startTV() {
         <main class="stage">${(SCR[S.screen] || SCR.lobby)()}</main></div>${fl}
       <aside class="drawer ${drawerOpen ? 'open' : ''}" aria-label="Steuerung"><button class="dtoggle" data-act="drawer">${drawerOpen ? '✕ Schließen' : '⚙ Steuerung (S)'}</button>
         <div class="dbody"><p class="dwarn">Achtung: Wenn der Laptop-Bildschirm auf dem Fernseher gespiegelt wird, sehen alle die Antworten. Besser vom Handy moderieren.</p>${modPanel(S, C)}</div></aside>`;
+    showIntro(S.screen === 'intro'); if (S.screen !== 'panto' && pvShown) pvStop(0);
     const yt = $('#ytw'); if (yt) yt.classList.toggle('show', S.screen === 'clue' && !!S.clue?.reveal && C.jeopardy[S.clue.ci].type === 'song' && songPlaying);
     if (html === lastHTML) return; lastHTML = html;
     const scroll = document.querySelector('.dbody')?.scrollTop || 0;
@@ -650,16 +698,18 @@ function startTV() {
     if (e.target.closest('input,textarea,select') || e.repeat) return;
     const k = e.key.toLowerCase();
     if (k === 's') { drawerOpen = !drawerOpen; render(); }
+    if (k === ' ' && S.screen === 'intro') { e.preventDefault(); cmd({ c: 'go', screen: 'board' }); }
     if (k === 'f') { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (x) {} }
     if (k === 'a' || k === 'l') { audioInit(); buzz({ name: 'Taste ' + k.toUpperCase(), team: k === 'a' ? 0 : 1 }); }
   });
-  addEventListener('storage', e => { if (e.key === 'wgs-content') { C = loadContent(); sync(); } });
+  addEventListener('storage', e => { if (e.key === 'wgs-content') { C = loadContent(); loadVideos(); sync(); } });
   setInterval(() => {
     const el = document.getElementById('timer'), el2 = document.getElementById('mp-timer');
     if (S.panto.running) { const ms = S.panto.endsAt - Date.now(); [el, el2].forEach(x => { if (x) { x.textContent = fmtT(ms); x.classList.toggle('low', ms < 10000); } });
-      if (ms <= 0) { S.panto.running = false; SND.end(); sync(); } }
+      if (ms <= 0) { S.panto.running = false; SND.end(); pvStop(3000); sync(); } }
   }, 200);
 
+  loadVideos();
   hostNet(CODE, onConn, s => { STATUS = s; render(); });
   render();
 }
@@ -772,7 +822,9 @@ function startEditor() {
   function render() {
     const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['fin','Finale']];
     let b = '';
-    if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Punkte bei „Zwei Wahrheiten, eine Lüge“', 'zwl.pts', C.zwl.pts, 'number')}</div>
+    if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Punkte bei „Zwei Wahrheiten, eine Lüge“', 'zwl.pts', C.zwl.pts, 'number')}</div></div>
+      <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
+      <p class="note">Das Pantomime-Video endet immer genau mit der Rundenzeit. Fehlt eine Datei, läuft die Show ohne Video weiter.</p>
       <p class="note">Alles wird automatisch in diesem Browser gespeichert. Öffnest du die Show am Abend auf einem anderen Gerät: hier „Datei herunterladen“ und dort „Datei laden“.</p></div>`;
     if (TAB === 'jeo') b = C.jeopardy.map((cat, ci) => `<div class="box"><div class="grid2">${fld('Kategorie ' + (ci + 1), `jeopardy.${ci}.name`, cat.name)}<label class="fld">Art der Kategorie<select data-p="jeopardy.${ci}.type" data-rerender="1">${TYPES.map(([k, l]) => `<option value="${k}" ${cat.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
       ${cat.type === 'song' ? '<p class="note">YouTube-Link einfügen und die Startsekunde wählen (z. B. 0 fürs Intro). Ohne Link spielst du das Lied selbst ab.</p>' : ''}${cat.type === 'schaetzen' ? '<p class="note">Beide Teams tippen eine Zahl, das nähere Team bekommt die Punkte automatisch.</p>' : ''}
