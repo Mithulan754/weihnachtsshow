@@ -319,10 +319,10 @@ function joinNet(code, h) {
   }
   let peer = null, conn = null, alive = false, timer = null, dialing = false, tries = 0;
   const target = PEER_PREFIX + code.toLowerCase();
-  const st = x => { try { h.onStatus && h.onStatus(x); } catch (e) {} };
+  const st = x => { NETTRY = tries; try { h.onStatus && h.onStatus(x); } catch (e) {} };
   const retry = () => { clearTimeout(timer); timer = setTimeout(connect, 2500); };
   const dial = () => {
-    if (dialing || alive) return; dialing = true; tries++; st('dialing');
+    if (dialing || alive) return; dialing = true; tries++; if (tries === 1) st('dialing');
     const c = peer.connect(target, { reliable: true }); conn = c;
     const fail = why => { if (conn !== c) return; conn = null; dialing = false; if (alive) { alive = false; h.onClose(); } if (why) st(why); retry(); };
     c.on('open', () => { if (conn !== c) return; dialing = false; alive = true; tries = 0; st('ok'); h.onOpen(); });
@@ -692,7 +692,8 @@ const NETMSG = {
   webrtc: 'Direktverbindung blockiert. Tipp: Handy ins gleiche WLAN wie den Laptop.',
   noserver: 'Buzzer-Server nicht erreichbar. Internetverbindung prüfen.'
 };
-const netNote = (NET, code) => `<p class="pmsg">${esc(NETMSG[NET] || 'Verbinde mit der Show …')}</p><p class="note">Raumcode ${esc(code)}</p>`;
+let NETTRY = 0;
+const netNote = (NET, code) => `<p class="pmsg">${esc(NETMSG[NET] || 'Verbinde mit der Show …')}</p><p class="note">Raumcode ${esc(code)}${NETTRY > 1 ? ' · Versuch ' + NETTRY : ''} · Status: ${esc(NET)}</p>`;
 function keepAwake() { try { if (!wake && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => wake = null); }).catch(() => {}); } catch (e) {} }
 
 function startPlayer() {
