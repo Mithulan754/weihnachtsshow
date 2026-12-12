@@ -181,6 +181,10 @@ const ROLE = Q.get('rolle') || 'start';
 const TEST = Q.get('test') === '1';
 const TEAMC = ['#e63946', '#3fa0dc'];
 const PEER_PREFIX = 'wgs7f3xmas-';
+const ICE = { iceServers: [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:global.stun.twilio.com:3478'] },
+  { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
+] };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const A = o => esc(JSON.stringify(o));
@@ -288,7 +292,7 @@ function hostNet(code, onConn, onStatus) {
   let peer;
   const start = () => {
     onStatus('connecting');
-    peer = new Peer(PEER_PREFIX + code.toLowerCase(), { debug: 0 });
+    peer = new Peer(PEER_PREFIX + code.toLowerCase(), { debug: 0, config: ICE });
     peer.on('open', () => onStatus('ready'));
     peer.on('connection', pc => {
       const c = { id: pc.connectionId, send: d => { try { if (pc.open) pc.send(d); } catch (e) {} }, onData(f) { pc.on('data', f); }, onClose(f) { let done = false; const g = () => { if (!done) { done = true; f(); } }; pc.on('close', g); pc.on('error', g); } };
@@ -313,29 +317,35 @@ function joinNet(code, h) {
     addEventListener('pagehide', () => ch.postMessage({ to: 'host', from: id, type: 'close' }));
     return { send: d => ch.postMessage({ to: 'host', from: id, type: 'data', data: d }) };
   }
-  let peer = null, conn = null, alive = false, timer = null, dialing = false;
+  let peer = null, conn = null, alive = false, timer = null, dialing = false, tries = 0;
   const target = PEER_PREFIX + code.toLowerCase();
+  const st = x => { try { h.onStatus && h.onStatus(x); } catch (e) {} };
   const retry = () => { clearTimeout(timer); timer = setTimeout(connect, 2500); };
   const dial = () => {
-    if (dialing || alive) return; dialing = true;
+    if (dialing || alive) return; dialing = true; tries++; st('dialing');
     const c = peer.connect(target, { reliable: true }); conn = c;
-    const fail = () => { if (conn !== c) return; dialing = false; if (alive) { alive = false; h.onClose(); } retry(); };
-    c.on('open', () => { if (conn !== c) return; dialing = false; alive = true; h.onOpen(); });
+    const fail = why => { if (conn !== c) return; conn = null; dialing = false; if (alive) { alive = false; h.onClose(); } if (why) st(why); retry(); };
+    c.on('open', () => { if (conn !== c) return; dialing = false; alive = true; tries = 0; st('ok'); h.onOpen(); });
     c.on('data', d => { if (conn === c) h.onData(d); });
-    c.on('close', fail); c.on('error', fail);
-    setTimeout(() => { if (conn === c && !alive) { try { c.close(); } catch (e) {} fail(); } }, 8000);
+    c.on('close', () => fail()); c.on('error', () => fail('webrtc'));
+    setTimeout(() => { if (conn === c && !alive) { try { c.close(); } catch (e) {} fail('timeout'); } }, 15000);
   };
   function connect() {
     if (alive) return;
     if (!peer || peer.destroyed) {
-      peer = new Peer({ debug: 0 });
+      st('server');
+      peer = new Peer({ debug: 0, config: ICE });
       peer.on('open', dial);
-      peer.on('error', e => { dialing = false; if (e.type !== 'peer-unavailable') { try { peer.destroy(); } catch (x) {} } h.onStatus && h.onStatus(e.type); retry(); });
-      peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+      peer.on('error', e => {
+        if (e.type === 'peer-unavailable') { if (conn) conn = null; dialing = false; st('nohost'); retry(); return; }
+        dialing = false; conn = null; st(e.type === 'webrtc' || e.type === 'negotiation-failed' ? 'webrtc' : 'noserver');
+        try { peer.destroy(); } catch (x) {} retry();
+      });
+      peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
     } else if (peer.open) dial(); else retry();
   }
   connect();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !alive) { dialing = false; connect(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !alive) { dialing = false; conn = null; connect(); } });
   return { send: d => { try { if (alive && conn && conn.open) conn.send(d); } catch (e) {} } };
 }
 
@@ -674,18 +684,27 @@ function needCode(title) {
     <form class="pform" data-form="code"><label for="code">Raumcode vom Fernseher</label><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" required><button class="b2">Weiter</button></form></div></div>`;
 }
 let wake = null;
+const NETMSG = {
+  server: 'Verbinde mit dem Buzzer-Server …',
+  dialing: 'Server erreicht, suche die Show …',
+  nohost: 'Show nicht gefunden. Ist auf dem Laptop „Show starten“ geöffnet und stimmt der Raumcode?',
+  timeout: 'Die Show ist gefunden, aber die Verbindung kommt nicht zustande. Tipp: Handy ins gleiche WLAN wie den Laptop.',
+  webrtc: 'Direktverbindung blockiert. Tipp: Handy ins gleiche WLAN wie den Laptop.',
+  noserver: 'Buzzer-Server nicht erreichbar. Internetverbindung prüfen.'
+};
+const netNote = (NET, code) => `<p class="pmsg">${esc(NETMSG[NET] || 'Verbinde mit der Show …')}</p><p class="note">Raumcode ${esc(code)}</p>`;
 function keepAwake() { try { if (!wake && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => wake = null); }).catch(() => {}); } catch (e) {} }
 
 function startPlayer() {
   const CODE = (Q.get('r') || '').toUpperCase();
   if (!CODE) return needCode('Mitspielen');
   let ME = LS.get('wgs-me', null) || { cid: uid(), name: '', team: null }; LS.set('wgs-me', ME);
-  let VIEW = null, connected = false, editing = !ME.name, last = '';
-  const net = joinNet(CODE, { onOpen() { connected = true; hello(); render(); }, onData(m) { if (m && m.t === 'view') { VIEW = m.v; if (VIEW.kind === 'join' && ME.name && ME.team != null && !editing) hello(); render(); } }, onClose() { connected = false; render(); } });
+  let VIEW = null, connected = false, editing = !ME.name, last = '', NET = 'server';
+  const net = joinNet(CODE, { onOpen() { connected = true; hello(); render(); }, onData(m) { if (m && m.t === 'view') { VIEW = m.v; if (VIEW.kind === 'join' && ME.name && ME.team != null && !editing) hello(); render(); } }, onClose() { connected = false; render(); }, onStatus(x) { NET = x; render(); } });
   function hello() { net.send({ t: 'hello', role: 'spieler', cid: ME.cid, name: (!editing && ME.name) || '', team: editing ? null : ME.team }); }
   function render() {
     let h;
-    if (!connected) h = `<div class="phone"><div class="pmain" style="min-height:80vh"><div class="spin"></div><p class="pmsg">Verbinde mit der Show …</p><p class="note">Raumcode ${esc(CODE)}. Läuft die Show auf dem Fernseher?</p></div></div>`;
+    if (!connected) h = `<div class="phone"><div class="pmain" style="min-height:80vh"><div class="spin"></div>${netNote(NET, CODE)}</div></div>`;
     else if (!VIEW) h = `<div class="phone"><div class="pmain" style="min-height:80vh"><div class="spin"></div></div></div>`;
     else if (editing || VIEW.kind === 'join' && !(ME.name && ME.team != null)) h = `<div class="phone"><div class="pmain" style="min-height:85vh"><h1 class="title" style="font-size:32px">Mitspielen</h1>
       <form class="pform" data-form="join"><label for="pname">Dein Name</label><input id="pname" maxlength="20" autocomplete="off" value="${esc(ME.name)}" required>
@@ -726,18 +745,19 @@ function startPlayer() {
 function startMod() {
   const CODE = (Q.get('r') || '').toUpperCase();
   if (!CODE) return needCode('Moderator');
-  let PIN = LS.get('wgs-pin', ''), authed = null, MS = null, connected = false, last = '', localEnd = 0;
+  let PIN = LS.get('wgs-pin', ''), authed = null, MS = null, connected = false, last = '', localEnd = 0, NET = 'server';
   const net = joinNet(CODE, {
     onOpen() { connected = true; helloMod(); render(); },
     onData(m) { if (!m) return; if (m.t === 'auth') { authed = m.ok; if (!m.ok) { PIN = ''; LS.set('wgs-pin', ''); } render(); }
       if (m.t === 'mod') { MS = m; authed = true; localEnd = Date.now() + (m.endsIn || 0); render(); } },
-    onClose() { connected = false; render(); }
+    onClose() { connected = false; render(); },
+    onStatus(x) { NET = x; render(); }
   });
   const helloMod = () => { if (PIN) net.send({ t: 'hello', role: 'mod', cid: 'mod-' + uid(), pin: PIN }); };
   SEND = m => net.send({ t: 'cmd', ...m });
   function render() {
     let h;
-    if (!connected) h = `<div class="pmain" style="min-height:80vh"><div class="spin"></div><p class="pmsg">Verbinde mit der Show …</p><p class="note">Raumcode ${esc(CODE)}</p></div>`;
+    if (!connected) h = `<div class="pmain" style="min-height:80vh"><div class="spin"></div>${netNote(NET, CODE)}</div>`;
     else if (!PIN || authed === false) h = `<div class="pmain" style="min-height:80vh"><h1 class="title" style="font-size:32px">Moderator</h1>
       <form class="pform" data-form="pin"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required><button class="b2">Anmelden</button>${authed === false ? '<p class="note" style="color:var(--no)">Falsche PIN.</p>' : ''}</form></div>`;
     else if (!MS) h = `<div class="pmain" style="min-height:80vh"><div class="spin"></div></div>`;
