@@ -171,7 +171,8 @@ a{color:var(--gold)}
 <body>
 <div id="app"></div>
 <div id="ytw"><div id="yt"></div></div>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.mqtt || document.write('<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
@@ -180,11 +181,7 @@ const Q = new URLSearchParams(location.search);
 const ROLE = Q.get('rolle') || 'start';
 const TEST = Q.get('test') === '1';
 const TEAMC = ['#e63946', '#3fa0dc'];
-const PEER_PREFIX = 'wgs7f3xmas-';
-const ICE = { iceServers: [
-  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:global.stun.twilio.com:3478'] },
-  { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
-] };
+let NETTRY = 0;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const A = o => esc(JSON.stringify(o));
@@ -273,80 +270,69 @@ const saveContent = C => LS.set('wgs-content', C);
 const tn = (C, t) => C?.teams?.[t]?.name || ('Team ' + (t + 1));
 
 // ======================= Netzwerk =======================
-// Echt: PeerJS (WebRTC über den kostenlosen PeerJS-Server). Testmodus: BroadcastChannel zwischen Tabs.
+// Echt: MQTT-Nachrichtenserver über WebSocket (funktioniert in jedem Netz). Testmodus: BroadcastChannel zwischen Tabs.
+// Der Laptop ist mit beiden Servern gleichzeitig verbunden, die Handys mit dem ersten, der erreichbar ist.
+const BROKERS = Q.get('broker') ? [Q.get('broker')] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const TOPIC = code => 'wgs7f3xmas/' + code.toLowerCase();
+const decode = p => typeof p === 'string' ? p : new TextDecoder().decode(p);
+function mqttBus(url, code, sub, onMsg, onState) {
+  const c = mqtt.connect(url, { clientId: 'wgs_' + uid() + uid(), keepalive: 20, reconnectPeriod: 2500, connectTimeout: 8000, clean: true });
+  const bus = { started: Date.now(), get ok() { return c.connected; },
+    post(m) { if (!c.connected) return false; c.publish(TOPIC(code) + (m.to === 'host' ? '/up/' + m.from : '/down/' + m.to), JSON.stringify(m)); return true; },
+    end() { try { c.end(true); } catch (e) {} } };
+  c.on('connect', () => { c.subscribe(TOPIC(code) + sub, { qos: 0 }); onState(true); });
+  c.on('close', () => onState(false));
+  c.on('error', () => {});
+  c.on('message', (t, p) => { try { onMsg(JSON.parse(decode(p))); } catch (e) {} });
+  return bus;
+}
+function bcBus(code, onMsg) { const ch = new BroadcastChannel('wgs-' + code); ch.onmessage = e => onMsg(e.data); return { ok: true, started: Date.now(), post: m => { ch.postMessage(m); return true; }, end() {} }; }
+
 function hostNet(code, onConn, onStatus) {
-  if (TEST || typeof Peer === 'undefined') {
-    if (!TEST) onStatus('offline');
-    const ch = new BroadcastChannel('wgs-' + code); const conns = {};
-    const mk = id => { const c = { id, _d: null, _c: null, send: d => ch.postMessage({ to: id, type: 'data', data: d }), onData(f) { c._d = f; }, onClose(f) { c._c = f; } }; return c; };
-    ch.onmessage = e => {
-      const m = e.data; if (!m || m.to !== 'host') return;
-      if (m.type === 'open') { if (conns[m.from]) { conns[m.from]._c && conns[m.from]._c(); } const c = conns[m.from] = mk(m.from); onConn(c); ch.postMessage({ to: m.from, type: 'ack' }); return; }
-      const c = conns[m.from]; if (!c) { ch.postMessage({ to: m.from, type: 'reopen' }); return; }
-      if (m.type === 'data' && c._d) c._d(m.data);
-      if (m.type === 'close') { c._c && c._c(); delete conns[m.from]; }
-    };
-    if (TEST) onStatus('ready');
-    return;
-  }
-  let peer;
-  const start = () => {
-    onStatus('connecting');
-    peer = new Peer(PEER_PREFIX + code.toLowerCase(), { debug: 0, config: ICE });
-    peer.on('open', () => onStatus('ready'));
-    peer.on('connection', pc => {
-      const c = { id: pc.connectionId, send: d => { try { if (pc.open) pc.send(d); } catch (e) {} }, onData(f) { pc.on('data', f); }, onClose(f) { let done = false; const g = () => { if (!done) { done = true; f(); } }; pc.on('close', g); pc.on('error', g); } };
-      pc.on('open', () => onConn(c));
-    });
-    peer.on('disconnected', () => { onStatus('connecting'); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
-    peer.on('error', err => {
-      if (err.type === 'unavailable-id') { onStatus('busy'); try { peer.destroy(); } catch (e) {} setTimeout(start, 4000); }
-      else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) { onStatus('offline'); }
-    });
+  const conns = {};
+  const mk = (id, bus) => { const c = { id, bus, seen: Date.now(), _d: null, _c: null, send: d => c.bus.post({ to: id, type: 'data', data: d }), onData(f) { c._d = f; }, onClose(f) { c._c = f; } }; return c; };
+  const handle = (bus, m) => {
+    if (!m || m.to !== 'host' || !m.from) return;
+    let c = conns[m.from];
+    if (m.type === 'open') { if (c && c._c) c._c(); c = conns[m.from] = mk(m.from, bus); onConn(c); bus.post({ to: m.from, type: 'ack' }); return; }
+    if (!c) { bus.post({ to: m.from, type: 'reopen' }); return; }
+    c.seen = Date.now(); c.bus = bus;
+    if (m.type === 'ping') bus.post({ to: m.from, type: 'pong' });
+    else if (m.type === 'data') { if (c._d) c._d(m.data); }
+    else if (m.type === 'close') { if (c._c) c._c(); delete conns[m.from]; }
   };
-  start();
+  setInterval(() => { for (const [id, c] of Object.entries(conns)) if (Date.now() - c.seen > 20000) { if (c._c) c._c(); delete conns[id]; } }, 5000);
+  if (TEST || !window.mqtt) { const b = bcBus(code, m => handle(b, m)); onStatus(TEST ? 'ready' : 'offline'); return; }
+  onStatus('connecting');
+  const buses = BROKERS.map(u => { const b = mqttBus(u, code, '/up/+', m => handle(b, m), () => onStatus(buses.some(x => x.ok) ? 'ready' : 'connecting')); return b; });
 }
 
 function joinNet(code, h) {
-  if (TEST || typeof Peer === 'undefined') {
-    const id = uid(); const ch = new BroadcastChannel('wgs-' + code); let ok = false;
-    const open = () => ch.postMessage({ to: 'host', from: id, type: 'open' });
-    ch.onmessage = e => { const m = e.data; if (!m || m.to !== id) return;
-      if (m.type === 'ack') { ok = true; h.onOpen(); } else if (m.type === 'data') h.onData(m.data); else if (m.type === 'reopen') { ok = false; h.onClose(); open(); } };
-    open(); setInterval(() => { if (!ok) open(); }, 1500);
-    addEventListener('pagehide', () => ch.postMessage({ to: 'host', from: id, type: 'close' }));
-    return { send: d => ch.postMessage({ to: 'host', from: id, type: 'data', data: d }) };
-  }
-  let peer = null, conn = null, alive = false, timer = null, dialing = false, tries = 0;
-  const target = PEER_PREFIX + code.toLowerCase();
+  const id = uid() + uid(); let ok = false, last = 0, bus = null, bi = 0, tries = 0;
   const st = x => { NETTRY = tries; try { h.onStatus && h.onStatus(x); } catch (e) {} };
-  const retry = () => { clearTimeout(timer); timer = setTimeout(connect, 2500); };
-  const dial = () => {
-    if (dialing || alive) return; dialing = true; tries++; if (tries === 1) st('dialing');
-    const c = peer.connect(target, { reliable: true }); conn = c;
-    const fail = why => { if (conn !== c) return; conn = null; dialing = false; if (alive) { alive = false; h.onClose(); } if (why) st(why); retry(); };
-    c.on('open', () => { if (conn !== c) return; dialing = false; alive = true; tries = 0; st('ok'); h.onOpen(); });
-    c.on('data', d => { if (conn === c) h.onData(d); });
-    c.on('close', () => fail()); c.on('error', () => fail('webrtc'));
-    setTimeout(() => { if (conn === c && !alive) { try { c.close(); } catch (e) {} fail('timeout'); } }, 15000);
+  const send = (type, data) => bus && bus.post({ to: 'host', from: id, type, data });
+  const onMsg = m => {
+    if (!m || m.to !== id) return; last = Date.now();
+    if (m.type === 'ack') { if (!ok) { ok = true; tries = 0; st('ok'); h.onOpen(); } }
+    else if (m.type === 'data') { if (ok) h.onData(m.data); }
+    else if (m.type === 'reopen') { if (ok) { ok = false; h.onClose(); } send('open'); }
   };
-  function connect() {
-    if (alive) return;
-    if (!peer || peer.destroyed) {
-      st('server');
-      peer = new Peer({ debug: 0, config: ICE });
-      peer.on('open', dial);
-      peer.on('error', e => {
-        if (e.type === 'peer-unavailable') { if (conn) conn = null; dialing = false; st('nohost'); retry(); return; }
-        dialing = false; conn = null; st(e.type === 'webrtc' || e.type === 'negotiation-failed' ? 'webrtc' : 'noserver');
-        try { peer.destroy(); } catch (x) {} retry();
-      });
-      peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
-    } else if (peer.open) dial(); else retry();
-  }
-  connect();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !alive) { dialing = false; conn = null; connect(); } });
-  return { send: d => { try { if (alive && conn && conn.open) conn.send(d); } catch (e) {} } };
+  const start = () => {
+    if (bus) bus.end();
+    st('server');
+    if (TEST || !window.mqtt) { bus = bcBus(code, onMsg); send('open'); return; }
+    bus = mqttBus(BROKERS[bi], code, '/down/' + id, onMsg, up => { if (up) { st('dialing'); send('open'); } else if (ok) { ok = false; h.onClose(); } });
+  };
+  start();
+  setInterval(() => {
+    if (!bus.ok) { if (Date.now() - bus.started > 10000 && BROKERS.length > 1) { bi = (bi + 1) % BROKERS.length; start(); st('noserver'); } return; }
+    if (!ok) { tries++; send('open'); if (tries > 2) st('nohost'); return; }
+    send('ping');
+    if (Date.now() - last > 15000) { ok = false; h.onClose(); st('nohost'); }
+  }, 3000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') send(ok ? 'ping' : 'open'); });
+  addEventListener('pagehide', () => send('close'));
+  return { send: d => { if (ok) send('data', d); } };
 }
 
 // ======================= Ton =======================
@@ -630,7 +616,7 @@ function startTV() {
       return `<section class="center"><div class="sub">Und gewonnen hat …</div><h1 class="title" style="font-size:8vw;color:${w < 0 ? 'var(--gold)' : TEAMC[w]}">${w < 0 ? 'Unentschieden!' : esc(teamName(w))}</h1>
         <div class="final">${[0,1].map(t => `<div style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${S.scores[t]}</b></div>`).join('')}</div><div class="sub">Frohe Weihnachten! 🎄</div></section>`; }
   };
-  const STXT = { ready: '● Handys können sich verbinden', connecting: 'Verbinde mit dem Buzzer-Server …', busy: 'Raumcode wird noch freigegeben, gleich geht’s …', offline: '⚠ Keine Verbindung zum Buzzer-Server. Notfall: Tasten A und L' };
+  const STXT = { ready: '● Handys können sich verbinden', connecting: 'Verbinde mit dem Buzzer-Server …', busy: 'Raumcode wird noch freigegeben, gleich geht’s …', offline: '⚠ Keine Verbindung zum Server. Notfall: Tasten A und L' };
 
   function render() {
     const fl = S.flash && Date.now() - S.flash.at < 1800 && (S.screen === 'lobby' || S.screen === 'board') ? `<div class="flash" style="--tc:${TEAMC[S.flash.team]}">🔔 ${esc(S.flash.name)}</div>` : '';
@@ -685,14 +671,11 @@ function needCode(title) {
 }
 let wake = null;
 const NETMSG = {
-  server: 'Verbinde mit dem Buzzer-Server …',
-  dialing: 'Server erreicht, suche die Show …',
-  nohost: 'Show nicht gefunden. Ist auf dem Laptop „Show starten“ geöffnet und stimmt der Raumcode?',
-  timeout: 'Die Show ist gefunden, aber die Verbindung kommt nicht zustande. Tipp: Handy ins gleiche WLAN wie den Laptop.',
-  webrtc: 'Direktverbindung blockiert. Tipp: Handy ins gleiche WLAN wie den Laptop.',
-  noserver: 'Buzzer-Server nicht erreichbar. Internetverbindung prüfen.'
+  server: 'Verbinde mit dem Server …',
+  dialing: 'Server erreicht, verbinde mit der Show …',
+  nohost: 'Show nicht gefunden. Läuft auf dem Laptop „Show starten“ und stimmt der Raumcode?',
+  noserver: 'Server nicht erreichbar, versuche einen anderen … Internetverbindung prüfen.'
 };
-let NETTRY = 0;
 const netNote = (NET, code) => `<p class="pmsg">${esc(NETMSG[NET] || 'Verbinde mit der Show …')}</p><p class="note">Raumcode ${esc(code)}${NETTRY > 1 ? ' · Versuch ' + NETTRY : ''} · Status: ${esc(NET)}</p>`;
 function keepAwake() { try { if (!wake && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => wake = null); }).catch(() => {}); } catch (e) {} }
 
