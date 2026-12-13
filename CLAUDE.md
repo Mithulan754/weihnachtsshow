@@ -1,0 +1,66 @@
+# Weihnachts-Gameshow – Übergabe für Claude Code
+
+Gameshow für eine Familien-Weihnachtsfeier in der Schweiz (Dezember 2026). Mithulan moderiert und spielt nicht mit; 7 Spieler in **2 Teams** (4 gegen 3). Abend ca. 2 Stunden inkl. Essen und Wichteln.
+Kommuniziere mit Mithulan auf **Deutsch**. Alle Texte in der Oberfläche sind Deutsch.
+
+Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`, Root). Jeder Push auf `main` ist nach 1–2 Minuten online.
+
+## Aufbau
+
+- **Eine Datei: `index.html`** (HTML, CSS und JS, kein Build-Schritt, keine Abhängigkeiten außer CDN-Skripten: mqtt.js 5.10.1, qrcodejs 1.0.0, Google Fonts, YouTube IFrame API).
+- Rollen per URL-Parameter `?rolle=`:
+  - (leer) Startseite · `tv` Fernseher/Host · `spieler` Handy-Buzzer · `mod` Moderator-Handy (PIN) · `editor` Fragen-Editor
+  - `&r=CODE` Raumcode (4 Buchstaben, auf dem TV in localStorage `wgs-code` gespeichert)
+  - `&test=1` Testmodus: alles in einem Browser über BroadcastChannel, Raumcode `TEST`
+  - `&broker=ws://…` überschreibt den MQTT-Broker (nur für lokale Tests)
+- **Der TV ist die einzige Autorität.** Er hält den Spielzustand `S` (gespeichert in localStorage `wgs-state`), verarbeitet Moderator-Befehle in `cmd(m)` und Spieler-Aktionen in `playerAction()`. Nach jeder Änderung schickt `sync()` an jeden Spieler eine berechnete `playerView(cid)` und an den Moderator den kompletten Zustand plus Inhalte.
+- **Inhalte `C`** (Fragen etc.) liegen in localStorage `wgs-content` des Browsers, in dem der Editor benutzt wurde, und werden mit `normalize()` gegen `DEFAULT` ergänzt. Der Editor bietet JSON-Export/Import für Gerätewechsel. Neue Felder immer in `DEFAULT` **und** `normalize()` eintragen.
+- `modPanel(S, C)` erzeugt die Moderator-Steuerung; sie wird auf dem Handy und in der Laptop-Schublade (Taste **S**) genutzt.
+
+## Verbindung (wichtig)
+
+- Ursprünglich PeerJS/WebRTC: **funktionierte über 5G und mit iCloud Privat-Relay nicht** (ICE scheiterte). Deshalb jetzt **MQTT über WebSocket** mit öffentlichen Brokern: `wss://broker.emqx.io:8084/mqtt` und `wss://broker.hivemq.com:8884/mqtt`.
+- Der TV verbindet sich mit **beiden** Brokern gleichzeitig, Handys mit dem ersten erreichbaren (Wechsel nach 10 s).
+- Topics: `wgs7f3xmas/<code>/up/<clientId>` (Handy → TV) und `.../down/<clientId>` (TV → Handy). Protokoll: `open` → `ack`, `ping` → `pong` alle 3 s, `data`, `close`, `reopen` (TV kennt den Client nicht mehr, z. B. nach Neuladen).
+- Von Mithulan mit echtem Handy über 5G mit Privat-Relay **erfolgreich getestet**.
+- Notfall ohne Handys: Tasten **A** (Team 1) und **L** (Team 2) am Laptop buzzern.
+
+## Spielablauf und Bildschirme (`S.screen`)
+
+`lobby` → `intro` → `board`/`clue` (Jeopardy 5×5) → `panto` → `duell` → `zwl` (optional) → `finale` → `sieger`
+
+- **Jeopardy:** Kategorien vom Typ `normal`, `emoji`, `schaetzen` (beide Teams tippen eine Zahl, das nähere gewinnt automatisch), `song` (YouTube-Link mit Start/Dauer; Links müssen noch eingetragen werden).
+- **Familien-Duell:** „typische“ Antworten mit geschätzten Punkten (keine echte Umfrage, so gewollt).
+- **Pantomime:** Begriff steht nur auf dem Moderator-Handy. Mit Video (s. u.) läuft es im Vollbild mit Countdown-Overlay.
+- **Zwei Wahrheiten, eine Lüge:** ratendes Team stimmt per Handy ab.
+- **Finale:** Einsatz per Handy (gedeckelt auf den eigenen Punktestand), Antwort per Handy, Moderator wertet.
+
+## Videos
+
+- `pantomime.mp4` (Kiru als betrunkener Wichtel, 58,6 s, 1080p, 9 MB; aus 4K-Original gekürzt, die letzte Sekunde mit Rücksprung entfernt). Das Video wird so gestartet, dass sein **Ende exakt mit dem Rundenende** zusammenfällt (`pvStart()`): bei kürzeren Runden mittendrin, bei längeren wartet es am ersten Bild. Lautstärke 30 % (Editor: Allgemein → Videos).
+- `intro.mp4` **fehlt noch.** Geplant: Mithulan als realistischer Weihnachtsmann als Nachrichtensprecher („Weihnachtsschau“, bewusst kein echtes Tagesschau-Logo und keine Originalmelodie), Glühwein exen, Dampfwolke, daraus 3D-Schriftzug „Welcome to Christmas Escalation · Swiss Edition 2026“ (alles in Google Flow erstellt). Ausgelöst über „▶ Intro abspielen“ in der Lobby; danach automatisch zum Brett; Leertaste überspringt; fehlt die Datei, geht es nach 2,5 s zum Brett.
+- Große Videos vor dem Commit verkleinern, z. B.:
+  `ffmpeg -i in.mp4 -vf scale=1920:1080 -c:v libx264 -preset veryfast -crf 25 -c:a aac -b:a 96k -movflags +faststart out.mp4` (Ziel unter 25 MB).
+
+## Offen
+
+- [ ] `intro.mp4` einbauen, wenn Mithulan es liefert (ggf. schneiden/komprimieren)
+- [ ] YouTube-Links für die 5 Song-Intros (macht Mithulan im Editor)
+- [ ] Insider-Sprüche (waren für Laufband/Animationen angefragt, noch nicht geliefert)
+- [ ] Fragen von Mithulan durchsehen lassen
+- [ ] Generalprobe mit mehreren Handys
+
+## Testen
+
+- Tests in `tests/` (Python + Playwright, Chromium):
+  - `test_testmodus.py`: komplette Show im Testmodus (TV, 4 Spieler, Moderator)
+  - `test_mqtt.py`: echter MQTT-Weg mit lokalem Broker (`tests/broker.js`, `npm i aedes aedes-server-factory`), getrennte Browser-Kontexte, inkl. TV-Neuladen
+  - `test_videos.py`: Intro-Fallback und Pantomime-Video-Timing (braucht eine kurze `ptest.webm` im Root, nicht committen)
+- Lokaler Server muss **Range-Requests** können, sonst funktioniert das Video-Spulen nicht: `pip install rangehttpserver && python3 -m RangeHTTPServer 8766`
+- Pfade und Ports in den Skripten ggf. anpassen. Headless-Chromium spielt kein H.264, deshalb im Video-Test WebM verwenden.
+
+## Konventionen
+
+- Werte aus Inhalten/Spielern immer mit `esc()` escapen, bevor sie in HTML-Strings landen.
+- Re-Renders vergleichen das HTML mit dem letzten Stand (`lastHTML` / `last`) und überspringen Gleiches, damit Eingabefelder und QR-Codes nicht flackern.
+- Commits auf Deutsch, klein und beschreibend.
