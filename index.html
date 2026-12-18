@@ -58,7 +58,7 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .modqr .qr{padding:.4vw;border-radius:.6vw}.modqr .qr img,.modqr .qr canvas{width:6vw!important;height:6vw!important}
 .testlinks{display:flex;gap:1vw;flex-wrap:wrap;justify-content:center}.testlinks a{color:var(--night);background:var(--gold);padding:.8vh 1.2vw;border-radius:.8vw;font-weight:900;font-size:1.2vw;text-decoration:none}
 .flash{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);background:var(--tc);color:#fff;font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-size:2.6vw;padding:1.2vh 3vw;border-radius:999px;animation:pop .3s;z-index:5;white-space:nowrap}
-.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));gap:.8vw}
+.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:auto repeat(var(--rows,5),minmax(0,1fr));gap:.8vw}
 .bh{display:grid;place-items:center;text-align:center;font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:1.55vw;line-height:1.1;padding:1.2vh .5vw;border-bottom:.3vw solid var(--gold);text-wrap:balance}
 .cell{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.6vw;color:var(--gold);background:linear-gradient(180deg,var(--pine2),var(--pine));border-radius:1vw;box-shadow:inset 0 .3vw 0 #ffffff22,0 .5vw 0 #00000055;text-shadow:0 .3vw 0 #00000066;padding:0}
 .cell.used{background:#ffffff0a;box-shadow:none}
@@ -229,6 +229,9 @@ let SEND = () => {};
 const DEFAULT = {
   teams: [{ name: 'Team Rentier' }, { name: 'Team Schneemann' }],
   pin: '2412',
+  ver: 2,
+  rows: 4,
+  duellX: 2,
   jeopardy: [
     { name: 'Song-Intro', type: 'song', clues: [
       { v: 100, q: 'Welches Lied ist das?', a: 'Last Christmas – Wham!', yt: '', start: 0, dur: 8 },
@@ -264,19 +267,14 @@ const DEFAULT = {
   duell: [
     { q: 'Nenne etwas, das an Weihnachten nicht fehlen darf.', a: [{t:'Weihnachtsbaum',p:32},{t:'Geschenke',p:24},{t:'Familie',p:18},{t:'Plätzchen',p:10},{t:'Weihnachtsmusik',p:8},{t:'Schnee',p:5}] },
     { q: 'Was macht man mit einem Geschenk, das einem nicht gefällt?', a: [{t:'Umtauschen',p:30},{t:'Weiterverschenken',p:26},{t:'So tun, als ob man sich freut',p:22},{t:'Verkaufen',p:10},{t:'In den Schrank legen',p:8}] },
-    { q: 'Nenne etwas, wofür die Schweiz bekannt ist.', a: [{t:'Schokolade',p:31},{t:'Käse',p:25},{t:'Berge',p:18},{t:'Uhren',p:12},{t:'Banken',p:9},{t:'Taschenmesser',p:5}] },
     { q: 'Nenne etwas, das man ins Fondue tunkt.', a: [{t:'Brot',p:45},{t:'Kartoffeln',p:18},{t:'Fleisch',p:12},{t:'Gemüse',p:10},{t:'Obst',p:8},{t:'Essiggurken',p:4}] },
-    { q: 'Was machen Leute am 1. Januar?', a: [{t:'Ausschlafen',p:35},{t:'Kater auskurieren',p:25},{t:'Aufräumen',p:15},{t:'Neujahrsvorsätze fassen',p:12},{t:'Spazieren gehen',p:8}] },
-    { q: 'Nenne etwas, das man an Silvester isst.', a: [{t:'Raclette',p:30},{t:'Fondue',p:25},{t:'Berliner / Krapfen',p:18},{t:'Chips & Snacks',p:12},{t:'Linsen',p:8},{t:'Fingerfood',p:7}] }
   ],
-  panto: { sec: 60, pts: 100, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
-  mix: { sec: 30, pts: 400, items: [] },
-  zeich: { sec: 90, pts: 100, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
-  mow: { pts: 100, items: [
+  panto: { sec: 60, pts: 200, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
+  mix: { sec: 30, pts: 800, items: [] },
+  zeich: { sec: 90, pts: 200, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
+  mow: { pts: 200, items: [
     { q: 'Wie viele Menschen leben in der Schweiz?', ref: '8 Millionen', dir: 'mehr', a: 'rund 9 Millionen' },
     { q: 'Wie lang ist der Rhein?', ref: '1500 km', dir: 'weniger', a: 'rund 1230 km' },
-    { q: 'Wie groß ist der Zürichsee?', ref: '100 km²', dir: 'weniger', a: 'rund 88 km²' },
-    { q: 'Wie viele Gemeinden hat die Schweiz?', ref: '2000', dir: 'mehr', a: 'rund 2100' },
     { q: 'Wie viel Schokolade isst eine Person in der Schweiz pro Jahr?', ref: '5 kg', dir: 'mehr', a: 'rund 11 kg' },
     { q: 'Wie hoch liegt der Bahnhof Jungfraujoch?', ref: '3500 m ü. M.', dir: 'weniger', a: '3454 m ü. M.' },
     { q: 'Wie viel hat „Kevin – Allein zu Haus“ weltweit im Kino eingespielt?', ref: '500 Millionen Dollar', dir: 'weniger', a: 'rund 476 Millionen Dollar' },
@@ -308,11 +306,23 @@ function normalize(c) {
   out.mow = { ...d.mow, ...(c.mow || {}) };
   out.mow.items = (Array.isArray(c.mow?.items) ? c.mow.items : d.mow.items).map(x => ({ q: String(x?.q ?? ''), ref: String(x?.ref ?? ''), dir: x?.dir === 'weniger' ? 'weniger' : 'mehr', a: String(x?.a ?? '') }));
   delete out._bilder;
+  out.rows = Math.min(5, Math.max(1, Number(out.rows) || d.rows));
+  out.duellX = Number(out.duellX) || 1;
+  // Umstellung Dez. 2026 (kürzer, doppelte Punkte nach dem Brett): ältere gespeicherte Stände übernehmen die neuen Standards,
+  // aber nur dort, wo noch die alten Standardwerte stehen. Eigene Änderungen bleiben unangetastet.
+  if (!(Number(c.ver) >= 2)) {
+    const same = (list, old) => JSON.stringify(list.map(x => x.q)) === JSON.stringify(old);
+    if (same(out.duell, ['Nenne etwas, das an Weihnachten nicht fehlen darf.','Was macht man mit einem Geschenk, das einem nicht gefällt?','Nenne etwas, wofür die Schweiz bekannt ist.','Nenne etwas, das man ins Fondue tunkt.','Was machen Leute am 1. Januar?','Nenne etwas, das man an Silvester isst.'])) out.duell = d.duell;
+    if (same(out.mow.items, ['Wie viele Menschen leben in der Schweiz?','Wie lang ist der Rhein?','Wie groß ist der Zürichsee?','Wie viele Gemeinden hat die Schweiz?','Wie viel Schokolade isst eine Person in der Schweiz pro Jahr?','Wie hoch liegt der Bahnhof Jungfraujoch?','Wie viel hat „Kevin – Allein zu Haus“ weltweit im Kino eingespielt?','Wie hoch spritzt der Jet d’eau in Genf?'])) out.mow.items = d.mow.items;
+    [['panto', 100], ['zeich', 100], ['mow', 100], ['mix', 400]].forEach(([k, old]) => { if (Number(out[k].pts) === old) out[k].pts = d[k].pts; });
+  }
+  out.ver = 2;
   return out;
 }
 const loadContent = () => normalize(LS.get('wgs-content', null));
 const saveContent = C => LS.set('wgs-content', C);
 const tn = (C, t) => C?.teams?.[t]?.name || ('Team ' + (t + 1));
+const rowsOf = C => [...Array(Math.min(5, Math.max(1, Number(C.rows) || 5))).keys()];
 
 // ======================= Bilder für „Wer steckt drin?“ =======================
 // Die Bilder liegen nur in diesem Browser (IndexedDB), nicht im öffentlichen Repository.
@@ -426,7 +436,8 @@ const SND = {
 };
 
 // ======================= Moderator-Panel (Handy & Laptop) =======================
-function duellPot(S, C) { const Q = C.duell[S.duell.idx]; if (!Q) return 0; return Q.a.reduce((s, a, k) => s + (S.duell.rev[k] === 'p' ? a.p : 0), 0); }
+const dPts = (C, a) => a.p * (Number(C.duellX) || 1);
+function duellPot(S, C) { const Q = C.duell[S.duell.idx]; if (!Q) return 0; return Q.a.reduce((s, a, k) => s + (S.duell.rev[k] === 'p' ? dPts(C, a) : 0), 0); }
 const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr/Weniger'],['finale','Finale'],['sieger','Sieger']];
 
 function modPanel(S, C) {
@@ -440,7 +451,7 @@ const MP = {
   lobby: (S, C) => { const ps = Object.values(S.players); return `<div class="mp-card"><div class="mp-k">Angemeldet: ${ps.length} Spieler</div>${[0,1].map(t => `<div><b style="color:${TEAMC[t]}">${esc(tn(C,t))}:</b> ${ps.filter(p => p.team === t).map(p => esc(p.name)).join(', ') || '–'}</div>`).join('')}</div>
     <p class="note">In der Lobby dürfen alle zum Testen buzzern. Wenn alle drin sind:</p><div class="row"><button class="b2" data-cmd="${A({c:'intro'})}">▶ Intro abspielen</button><button class="b1" data-cmd="${A({c:'go',screen:'board'})}">Direkt zum Brett</button></div><p class="note">Nach dem Intro geht es automatisch zum Brett.</p>`; },
   intro: () => `<div class="mp-card"><div class="mp-k">Das Intro läuft auf dem Fernseher 🎬</div><div class="note">Danach geht es automatisch zum Brett.</div></div><div class="row"><button data-cmd="${A({c:'go',screen:'board'})}">Intro überspringen</button></div>`,
-  board: (S, C) => `<p class="note">Frage antippen, um sie auf dem Fernseher zu öffnen.</p><div class="mp-grid" style="--n:${C.jeopardy.length}">${C.jeopardy.map(c => `<div>${esc(c.name)}</div>`).join('')}${[0,1,2,3,4].map(i => C.jeopardy.map((c, ci) => `<button class="${S.used[ci + '-' + i] ? 'used' : ''}" data-cmd="${A({c:'pick',ci,i})}">${c.clues[i].v}</button>`).join('')).join('')}</div>`,
+  board: (S, C) => `<p class="note">Frage antippen, um sie auf dem Fernseher zu öffnen.</p><div class="mp-grid" style="--n:${C.jeopardy.length}">${C.jeopardy.map(c => `<div>${esc(c.name)}</div>`).join('')}${rowsOf(C).map(i => C.jeopardy.map((c, ci) => `<button class="${S.used[ci + '-' + i] ? 'used' : ''}" data-cmd="${A({c:'pick',ci,i})}">${c.clues[i].v}</button>`).join('')).join('')}</div>`,
   clue: (S, C) => {
     const k = S.clue; if (!k) return ''; const cat = C.jeopardy[k.ci], cl = cat.clues[k.i];
     let h = `<div class="mp-card"><div class="mp-k">${esc(cat.name)} · ${cl.v}</div><div class="mp-q">${esc(cl.q)}</div><div class="mp-a">Antwort: <b>${esc(cl.a)}</b></div></div>`;
@@ -462,7 +473,7 @@ const MP = {
     <div class="mp-card"><div class="mp-q">${esc(Q.q)}</div></div>
     <div class="row">${d.buzz ? `<div class="mp-buzz" style="--tc:${TEAMC[d.buzz.team]}">🔔 ${esc(d.buzz.name)} (${esc(tn(C,d.buzz.team))})</div>` : ''}<button class="b2" data-cmd="${A({c:'dopen'})}" ${d.open ? 'disabled' : ''}>${d.open ? 'Buzzer ist offen …' : 'Face-off: Buzzer freigeben'}</button></div>
     <p class="note">Antwort antippen = auf dem TV aufdecken.</p>
-    <div class="mp-list">${Q.a.map((a, k) => `<button class="${d.rev[k] ? 'on' : ''}" data-cmd="${A({c:'drev',k})}"><span>${k+1}. ${esc(a.t)}</span><b>${a.p}</b></button>`).join('')}</div>
+    <div class="mp-list">${Q.a.map((a, k) => `<button class="${d.rev[k] ? 'on' : ''}" data-cmd="${A({c:'drev',k})}"><span>${k+1}. ${esc(a.t)}</span><b>${dPts(C, a)}</b></button>`).join('')}</div>
     <div class="row"><button class="no" data-cmd="${A({c:'dx'})}">✕ Fehler (${d.strikes}/3)</button><button data-cmd="${A({c:'dxreset'})}">Fehler auf 0</button></div>
     <div class="mp-k">Topf: ${duellPot(S, C)} Punkte</div>
     <div class="row">${[0,1].map(t => `<button class="b1" data-cmd="${A({c:'daward',team:t})}" ${d.awarded != null ? 'disabled' : ''}>Topf an ${esc(tn(C,t))}</button>`).join('')}</div>
@@ -734,7 +745,7 @@ function startTV() {
         ${TEST ? `<div class="testlinks"><a href="${esc(urlFor('spieler'))}" target="_blank" rel="noopener">+ Spieler-Tab</a><a href="${esc(urlFor('mod'))}" target="_blank" rel="noopener">+ Moderator-Tab (PIN ${esc(C.pin)})</a></div>` : ''}
         <div class="modqr"><div class="qr" id="qr2"></div><div><b>Moderator</b><br>Nur für die Spielleitung, mit PIN.</div></div></div></section>`;
     },
-    board: () => { const J = C.jeopardy; return `<section class="board" style="--n:${J.length}">${J.map(c => `<div class="bh">${esc(c.name)}</div>`).join('')}${[0,1,2,3,4].map(i => J.map((c, ci) => { const u = S.used[ci + '-' + i]; return `<button class="cell ${u ? 'used' : ''}" data-cmd="${A({c:'pick',ci,i})}" aria-label="${esc(c.name)} ${c.clues[i].v}">${u ? '' : c.clues[i].v}</button>`; }).join('')).join('')}</section>`; },
+    board: () => { const J = C.jeopardy; return `<section class="board" style="--n:${J.length};--rows:${rowsOf(C).length}">${J.map(c => `<div class="bh">${esc(c.name)}</div>`).join('')}${rowsOf(C).map(i => J.map((c, ci) => { const u = S.used[ci + '-' + i]; return `<button class="cell ${u ? 'used' : ''}" data-cmd="${A({c:'pick',ci,i})}" aria-label="${esc(c.name)} ${c.clues[i].v}">${u ? '' : c.clues[i].v}</button>`; }).join('')).join('')}</section>`; },
     clue: () => {
       const k = S.clue; if (!k) return ''; const cat = C.jeopardy[k.ci], cl = clueOf(k); let body, st = '';
       if (cat.type === 'song') body = `<div class="q">🎵 ${esc(cl.q || 'Welches Lied ist das?')}</div>${songPlaying ? '<div class="eq"><i></i><i></i><i></i><i></i></div>' : ''}`;
@@ -753,7 +764,7 @@ function startTV() {
     duell: () => {
       const d = S.duell, Qd = C.duell[d.idx]; if (!Qd) return '<section class="center"><h2>Keine Duell-Fragen angelegt</h2></section>';
       return `<section class="duell"><div class="clue-head">Familien-Duell · Frage ${d.idx + 1}</div><div class="dq">${esc(Qd.q)}</div>
-        <div class="dboard" style="--r:${Math.ceil(Qd.a.length / 2)}">${Qd.a.map((a, k) => { const r = d.rev[k]; return `<div class="dslot ${r ? 'rev' : ''}"><span class="dn">${k + 1}</span>${r ? `<span class="dt">${esc(a.t)}</span><b>${a.p}</b>` : ''}</div>`; }).join('')}</div>
+        <div class="dboard" style="--r:${Math.ceil(Qd.a.length / 2)}">${Qd.a.map((a, k) => { const r = d.rev[k]; return `<div class="dslot ${r ? 'rev' : ''}"><span class="dn">${k + 1}</span>${r ? `<span class="dt">${esc(a.t)}</span><b>${dPts(C, a)}</b>` : ''}</div>`; }).join('')}</div>
         <div class="dfoot"><div class="strikes">${[0,1,2].map(i => `<span class="${i < d.strikes ? 'on' : ''}">✕</span>`).join('')}</div><div class="pot">Topf<b>${duellPot(S, C)}</b></div>
         ${d.buzz ? `<div class="buzzer-win sm" style="--tc:${TEAMC[d.buzz.team]}">🔔 ${esc(d.buzz.name)}</div>` : d.open ? '<div class="hint pulse">Buzzer offen!</div>' : ''}
         ${d.awarded != null ? `<div class="res ok">+${d.won} für ${esc(teamName(d.awarded))}</div>` : ''}</div>
@@ -1047,14 +1058,14 @@ function startEditor() {
   function render() {
     const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr oder weniger'],['fin','Finale']];
     let b = '';
-    if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}</div></div>
+    if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Reihen auf dem Brett (1–5, z. B. 4 = 100 bis 400)', 'rows', C.rows, 'number', 'min="1" max="5" data-rerender="1"')}</div></div>
       <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
       <p class="note">Das Pantomime-Video endet immer genau mit der Rundenzeit. Fehlt eine Datei, läuft die Show ohne Video weiter.</p>
       <p class="note">Alles wird automatisch in diesem Browser gespeichert. Öffnest du die Show am Abend auf einem anderen Gerät: hier „Datei herunterladen“ und dort „Datei laden“.</p></div>`;
     if (TAB === 'jeo') b = C.jeopardy.map((cat, ci) => `<div class="box"><div class="grid2">${fld('Kategorie ' + (ci + 1), `jeopardy.${ci}.name`, cat.name)}<label class="fld">Art der Kategorie<select data-p="jeopardy.${ci}.type" data-rerender="1">${TYPES.map(([k, l]) => `<option value="${k}" ${cat.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
       ${cat.type === 'song' ? '<p class="note">YouTube-Link einfügen und die Startsekunde wählen (z. B. 0 fürs Intro). Ohne Link spielst du das Lied selbst ab.</p>' : ''}${cat.type === 'schaetzen' ? '<p class="note">Beide Teams tippen eine Zahl, das nähere Team bekommt die Punkte automatisch.</p>' : ''}
-      ${cat.clues.map((cl, i) => clueRow(cat, ci, cl, i)).join('')}</div>`).join('');
-    if (TAB === 'duell') b = C.duell.map((d, k) => `<div class="box"><h3>Frage ${k + 1}</h3>${fld('Frage', `duell.${k}.q`, d.q)}
+      ${cat.clues.map((cl, i) => i < rowsOf(C).length ? clueRow(cat, ci, cl, i) : '').join('')}</div>`).join('');
+    if (TAB === 'duell') b = `<div class="box"><div class="grid2">${fld('Punkte-Faktor (2 = alle Antwortpunkte doppelt)', 'duellX', C.duellX, 'number', 'min="1" step="0.5"')}</div></div>` + C.duell.map((d, k) => `<div class="box"><h3>Frage ${k + 1}</h3>${fld('Frage', `duell.${k}.q`, d.q)}
       <label class="fld">Antworten, eine pro Zeile: Antwort ; Punkte (die häufigste zuerst)<textarea data-p="duell.${k}.a" data-kind="answers">${esc(d.a.map(a => a.t + ' ; ' + a.p).join('\n'))}</textarea></label>
       <div class="row"><button data-act="ddel" data-k="${k}">Frage löschen</button></div></div>`).join('') + `<div class="row"><button class="b2" data-act="dadd">+ Frage hinzufügen</button></div>`;
     if (TAB === 'panto') b = `<div class="box"><div class="grid2">${fld('Sekunden pro Runde', 'panto.sec', C.panto.sec, 'number')}${fld('Punkte pro erratenem Begriff', 'panto.pts', C.panto.pts, 'number')}</div>

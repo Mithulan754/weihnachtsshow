@@ -38,6 +38,11 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 - „Zwei Wahrheiten, eine Lüge“ wurde auf Wunsch entfernt (Dez. 2026).
 - **Finale:** Einsatz per Handy (gedeckelt auf den eigenen Punktestand), Antwort per Handy, Moderator wertet.
 
+## Länge und Punkte (Entscheidung Mithulan, Dez. 2026)
+
+- Show war mit ca. 1,5 h Spielzeit zu lang (Abend 2 h inkl. Essen und Wichteln) und das Brett entschied fast alles. Deshalb: Brett 4 Reihen (`C.rows`, 100–400), Duell 3 Fragen, Mehr/Weniger 6 Fragen; nach dem Brett doppelte Punkte (Duell `C.duellX` = 2, Pantomime/Zeichnen/Mehr-Weniger 200, Wer steckt drin? 800 Start).
+- `C.ver` = 2: `normalize()` stellt ältere gespeicherte Stände um, aber nur Werte, die noch dem alten Standard entsprechen. Bei künftigen Standard-Änderungen `ver` erhöhen und genauso migrieren, sonst sieht der Show-Laptop die neuen Standards nicht.
+
 ## Videos
 
 - `pantomime.mp4` (Kiru als betrunkener Wichtel, 58,6 s, 1080p, 9 MB; aus 4K-Original gekürzt, die letzte Sekunde mit Rücksprung entfernt). Das Video wird so gestartet, dass sein **Ende exakt mit dem Rundenende** zusammenfällt (`pvStart()`): bei kürzeren Runden mittendrin, bei längeren wartet es am ersten Bild. Lautstärke 30 % (Editor: Allgemein → Videos).
