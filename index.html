@@ -645,7 +645,7 @@ function startTV() {
   function playerAction(cid, p, m) {
     if (m.t === 'buzz') return buzz(p);
     if (m.t === 'num' && S.screen === 'clue' && S.clue?.open && !S.clue.reveal) { const v = Number(String(m.v).replace(',', '.')); if (!isFinite(v)) return; S.clue.est[p.team] = { v, by: p.name }; return sync(); }
-    if ((m.t === 'dpts' || m.t === 'dundo' || m.t === 'dclr') && S.screen === 'zeich' && S.zeich.running && cid === S.zeich.drawer && m.ti === S.zeich.ep) return drawAdd(m);
+    if ((m.t === 'dpts' || m.t === 'dundo' || m.t === 'dclr' || m.t === 'dall') && S.screen === 'zeich' && S.zeich.running && cid === S.zeich.drawer && m.ti === S.zeich.ep) return drawAdd(m);
     if (m.t === 'mow' && S.screen === 'mow' && S.mow.open && !S.mow.reveal && (m.v === 'mehr' || m.v === 'weniger')) { S.mow.votes[cid] = m.v; return sync(); }
     if (m.t === 'bet' && S.screen === 'finale' && S.finale.phase === 'bet') { const max = Math.max(0, S.scores[p.team]); const v = Math.round(Number(String(m.v).replace(',', '.'))); if (!isFinite(v)) return; S.finale.bets[p.team] = Math.max(0, Math.min(max, v)); return sync(); }
     if (m.t === 'text' && S.screen === 'finale' && S.finale.phase === 'q') { S.finale.answers[p.team] = String(m.v || '').slice(0, 80); return sync(); }
@@ -691,9 +691,9 @@ function startTV() {
       case 'mreveal': { const x = S.mix; if (x.reveal) return; if (x.run) x.el = Date.now() - x.t0; x.run = false; x.buzz = null; x.reveal = true; S.mixUsed[x.idx] = true; break; }
       case 'xteam': if (S.zeich.running) return; S.zeich.team = m.team; S.zeich.round = 0; S.zeich.drawer = nextDrawer(m.team); break;
       case 'xdrawer': if (S.zeich.running || S.players[m.cid]?.team !== S.zeich.team) return; S.zeich.drawer = m.cid; break;
-      case 'xstart': { const z = S.zeich; if (z.running || !S.players[z.drawer]) return; z.running = true; z.endsAt = Date.now() + C.zeich.sec * 1000; z.round = 0; z.ep = (z.ep || 0) + 1; if (!z.done.includes(z.drawer)) z.done.push(z.drawer); break; }
-      case 'xgot': if (!S.zeich.running) return; S.scores[S.zeich.team] += Number(C.zeich.pts) || 0; S.zeich.round++; S.zeich.ti++; S.zeich.ep++; SND.right(); break;
-      case 'xskip': S.zeich.ti++; S.zeich.ep++; break;
+      case 'xstart': { const z = S.zeich; if (z.running || !S.players[z.drawer]) return; z.running = true; z.endsAt = Date.now() + C.zeich.sec * 1000; z.round = 0; z.ep = Date.now(); if (!z.done.includes(z.drawer)) z.done.push(z.drawer); break; }
+      case 'xgot': if (!S.zeich.running) return; S.scores[S.zeich.team] += Number(C.zeich.pts) || 0; S.zeich.round++; S.zeich.ti++; S.zeich.ep = Date.now(); SND.right(); break;
+      case 'xskip': S.zeich.ti++; S.zeich.ep = Date.now(); break;
       case 'xstop': S.zeich.running = false; break;
       case 'wq': if (!C.mow.items[m.idx]) return; S.mow = freshMow(m.idx); break;
       case 'wopen': if (S.mow.reveal) return; S.mow.open = true; break;
@@ -835,6 +835,11 @@ function startTV() {
   function drawAdd(m) {
     if (DRAW.ti !== S.zeich.ep) DRAW = { ti: S.zeich.ep, strokes: new Map() };
     if (m.t === 'dclr') DRAW.strokes.clear();
+    else if (m.t === 'dall') { // komplette Zeichnung: ersetzt alles, falls unterwegs Teile verloren gingen
+      const map = new Map(); let n = 0;
+      for (const x of (Array.isArray(m.s) ? m.s : []).slice(0, 500)) { const pts = (Array.isArray(x?.pts) ? x.pts : []).filter(Array.isArray).slice(0, 3000).map(q => [Number(q[0]) || 0, Number(q[1]) || 0]); n += pts.length; if (n > 30000) break;
+        map.set(String(x.id), { c: PENS[x.c] ? x.c : 0, w: Math.min(.05, Math.max(.003, Number(x.w) || .012)), pts }); }
+      DRAW.strokes = map; }
     else if (m.t === 'dundo') DRAW.strokes.delete(String(m.id));
     else { const id = String(m.id); let st = DRAW.strokes.get(id);
       if (!st) { if (DRAW.strokes.size > 2000) return; st = { c: PENS[m.c] ? m.c : 0, w: Math.min(.05, Math.max(.003, Number(m.w) || .012)), pts: [] }; DRAW.strokes.set(id, st); }
@@ -963,6 +968,11 @@ function startPlayer() {
   }
   function flushPad() { const p = PAD.pend; if (p && p.pts.length) { net.send({ t: 'dpts', ti: PAD.ti, id: p.id, c: p.c, w: p.w, pts: p.pts }); p.pts = []; } if (p && p !== PAD.cur) PAD.pend = null; }
   setInterval(flushPad, 70);
+  // Sicherheitsnetz: der öffentliche Server verliert manchmal Nachrichten. Deshalb geht die ganze Zeichnung regelmäßig nochmal raus.
+  let padDirty = 0, padSent = 0;
+  const sendAll = () => { if (!padDirty || PAD.cur || !padCv()) return; padDirty = 0; padSent = Date.now(); net.send({ t: 'dall', ti: PAD.ti, s: PAD.strokes.map(x => ({ id: x.id, c: x.c, w: x.w, pts: x.pts })) }); };
+  const markPad = () => { padDirty = Date.now(); };
+  setInterval(() => { if (padDirty && (Date.now() - padDirty > 300 || Date.now() - padSent > 3000)) sendAll(); }, 250);
   addEventListener('resize', () => { if (padCv()) setupPad(); });
   const padPos = (e, cv) => { const b = cv.getBoundingClientRect(); const r3 = x => Math.round(Math.min(1, Math.max(0, x)) * 1000) / 1000; return [r3((e.clientX - b.left) / b.width), r3((e.clientY - b.top) / b.height)]; };
   document.addEventListener('pointerdown', e => { const cv = e.target.closest?.('#pad'); if (!cv) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
@@ -970,7 +980,7 @@ function startPlayer() {
   document.addEventListener('pointermove', e => { const cv = padCv(); if (!PAD.cur || !cv) return; e.preventDefault(); const q = padPos(e, cv), st = PAD.strokes.at(-1), last = st.pts.at(-1);
     if (Math.hypot(q[0] - last[0], q[1] - last[1]) < .004) return; st.pts.push(q); PAD.pend.pts.push(q);
     const ctx = cv.getContext('2d'); ctx.strokeStyle = PENS[st.c]; ctx.lineWidth = st.w * cv.width; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(last[0] * cv.width, last[1] * cv.height); ctx.lineTo(q[0] * cv.width, q[1] * cv.height); ctx.stroke(); }, { passive: false });
-  const padUp = () => { if (PAD.cur) { PAD.cur = null; flushPad(); } };
+  const padUp = () => { if (PAD.cur) { PAD.cur = null; flushPad(); markPad(); } };
   document.addEventListener('pointerup', padUp); document.addEventListener('pointercancel', padUp);
   setInterval(() => { const el = document.getElementById('dtime'); if (el) { const ms = PAD.end - Date.now(); el.textContent = fmtT(ms); el.classList.toggle('low', ms < 10000); } }, 250);
   document.addEventListener('pointerdown', e => { keepAwake(); const b = e.target.closest('#buzz'); if (!b || b.disabled) return; e.preventDefault(); net.send({ t: 'buzz' }); b.classList.add('pressed'); try { navigator.vibrate?.(60); } catch (x) {} setTimeout(() => b.classList.remove('pressed'), 160); });
@@ -979,8 +989,8 @@ function startPlayer() {
     if (b.dataset.act === 'chg') { editing = true; render(); }
     if (b.dataset.act === 'mow') { net.send({ t: 'mow', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'pen') { PAD.pen = Number(b.dataset.v) || 0; render(); }
-    if (b.dataset.act === 'undo') { flushPad(); const st = PAD.strokes.pop(); if (st) { net.send({ t: 'dundo', ti: PAD.ti, id: st.id }); const cv = padCv(); if (cv) paintStrokes(cv, PAD.strokes); } }
-    if (b.dataset.act === 'clr') { PAD.strokes = []; PAD.cur = PAD.pend = null; net.send({ t: 'dclr', ti: PAD.ti }); const cv = padCv(); if (cv) paintStrokes(cv, PAD.strokes); }
+    if (b.dataset.act === 'undo') { flushPad(); const st = PAD.strokes.pop(); if (st) { net.send({ t: 'dundo', ti: PAD.ti, id: st.id }); markPad(); const cv = padCv(); if (cv) paintStrokes(cv, PAD.strokes); } }
+    if (b.dataset.act === 'clr') { PAD.strokes = []; PAD.cur = PAD.pend = null; net.send({ t: 'dclr', ti: PAD.ti }); markPad(); const cv = padCv(); if (cv) paintStrokes(cv, PAD.strokes); }
   });
   document.addEventListener('submit', e => {
     const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const k = f.dataset.form, inp = f.querySelector('input');
