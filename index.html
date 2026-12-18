@@ -90,8 +90,14 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .timer{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:15vw;line-height:1;color:var(--gold)}
 .timer.low{color:var(--no)}
 .pt{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.2vw;color:var(--tc)}
-.z3{display:flex;gap:3vw}.zbox{width:15vw;aspect-ratio:1;border-radius:2vw;background:var(--pine2);display:grid;place-items:center;align-content:center;gap:1vh;border:.4vw solid transparent}
-.zbox b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:8vw;line-height:1}.zbox span{font-size:1.6vw;font-weight:800}.zbox.lie{border-color:var(--no);background:#5a1a22}.zbox em{font-style:normal;color:var(--no);font-weight:900;font-size:2vw}
+.mix{width:min(92vw,1500px);display:grid;gap:2vh;justify-items:center}
+.mixpic{line-height:0;border-radius:1.4vw;overflow:hidden;border:.4vw solid var(--gold);box-shadow:0 1vw 3vw #00000088;background:#000}
+.mixpic canvas{display:block;width:auto;height:auto;max-height:56vh;max-width:80vw}
+.mixbar{display:flex;gap:2vw;align-items:center;justify-content:center;flex-wrap:wrap;min-height:7vh}
+.mixval{font-size:2vw;font-weight:900}.mixval b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.4vw;color:var(--gold);margin-left:.6vw}
+.mixnames{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}
+.mixn{background:#00000066;border:.3vw solid #ffffff33;border-radius:999px;padding:.8vh 2.2vw;font-size:2.1vw;font-weight:900}
+.mixn.ok{background:var(--tc);border-color:var(--tc);color:#fff;animation:pop .3s}.mixn.rev{background:var(--cream);color:var(--night);border-color:var(--cream);animation:pop .3s}
 .fin{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}.finbox{border:.3vw solid var(--tc);border-radius:1vw;padding:2vh 2vw;min-width:32vw;display:grid;gap:1vh;background:#00000044}
 .finbox span{font-weight:900;font-size:1.6vw}.finbox b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.5vw}.finbox em{font-style:normal;font-size:1.5vw}.finbox i{font-style:normal;font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-size:2.8vw}.finbox i.ok{color:var(--ok)}.finbox i.no{color:var(--no)}
 .final{display:flex;gap:4vw}.final div{display:grid;border-bottom:.4vw solid var(--tc);padding:1vh 2vw}.final span{font-size:1.6vw;font-weight:800}.final b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:4vw}
@@ -129,7 +135,7 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .mp-k{font-weight:900;color:var(--gold);font-size:14px}.mp-q{font-size:18px;font-weight:800}.mp-a{font-size:16px;background:var(--cream);color:var(--night);border-radius:8px;padding:8px 10px}
 .mp-buzz{background:var(--tc);color:#fff;font-weight:900;border-radius:12px;padding:10px 14px;font-size:18px;flex:1 1 100%}
 .mp-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}.mp-grid div{font-size:11px;font-weight:800;text-align:center;line-height:1.1;padding:4px 0;overflow-wrap:anywhere}
-.mp-grid button{padding:8px 0;min-height:44px;background:var(--pine2);color:var(--gold);font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400}.mp-grid button.used{background:#ffffff0d;color:#ffffff55}
+.mp-grid button{padding:8px 0;min-height:44px;background:var(--pine2);color:var(--gold);font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400}.mp-grid button.used{background:#ffffff0d;color:#ffffff55}.mp-grid button.on{background:var(--gold);color:var(--night)}
 .mp-list{display:grid;gap:6px}.mp-list button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--pine)}.mp-list button.on{background:var(--cream);color:var(--night)}
 .mp-term{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:30px;line-height:1.15;text-align:center;background:var(--cream);color:var(--night);border-radius:14px;padding:18px 12px;text-wrap:balance}
 .mp-timer{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:44px;text-align:center;color:var(--gold)}.mp-timer.low{color:var(--no)}
@@ -150,7 +156,6 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .pwait{font-size:22px;font-weight:800;text-wrap:balance}
 .pform{display:grid;gap:12px;width:100%;max-width:360px;text-align:left}.pform label{font-weight:800}
 .tbtn{background:var(--tc);color:#fff;font-size:18px;padding:16px}
-.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:360px}.v3 button{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:40px;aspect-ratio:1;background:var(--pine2)}.v3 button.on{background:var(--gold);color:var(--night)}
 .pfoot{text-align:center;padding:10px}.link{background:none;text-decoration:underline;font-weight:600;opacity:.75;font-size:14px;color:inherit}
 .spin{width:40px;height:40px;border:4px solid #ffffff33;border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}
 
@@ -171,6 +176,9 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .clr .wide{grid-column:2/-1;display:grid;grid-template-columns:minmax(0,2fr) 90px 90px;gap:8px}
 @media(max-width:640px){.clr,.clr .wide{grid-template-columns:1fr}.clr .wide{grid-column:auto}}
 .bar{position:sticky;top:0;z-index:3;background:var(--night);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #ffffff1a}
+.mixed{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:640px){.mixed{grid-template-columns:1fr}}
+.mixthumb{width:150px;aspect-ratio:1;border-radius:10px;background:#00000066;display:grid;place-items:center;font-size:13px;text-align:center;overflow:hidden;padding:6px}.mixthumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+label.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--gold);color:var(--night);font-weight:800;cursor:pointer;flex:1 1 120px}
 .saved{color:var(--ok);font-weight:800;font-size:14px;opacity:0;transition:opacity .3s}.saved.show{opacity:1}
 a{color:var(--gold)}
 </style>
@@ -252,7 +260,7 @@ const DEFAULT = {
     { q: 'Nenne etwas, das man an Silvester isst.', a: [{t:'Raclette',p:30},{t:'Fondue',p:25},{t:'Berliner / Krapfen',p:18},{t:'Chips & Snacks',p:12},{t:'Linsen',p:8},{t:'Fingerfood',p:7}] }
   ],
   panto: { sec: 60, pts: 100, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
-  zwl: { pts: 200 },
+  mix: { sec: 30, pts: 400, items: [] },
   media: { intro: 'intro.mp4', panto: 'pantomime.mp4', pantoVol: 30 },
   finale: { cat: 'Schweizer Erfindungen', q: 'Welcher Schweizer erfand 1875 die Milchschokolade?', a: 'Daniel Peter (mit Kondensmilch von Henri Nestlé)' }
 };
@@ -271,14 +279,28 @@ function normalize(c) {
   out.duell = (Array.isArray(c.duell) ? c.duell : d.duell).map(x => ({ q: String(x.q ?? ''), a: (x.a || []).map(a => ({ t: String(a.t ?? ''), p: Number(a.p) || 0 })) }));
   out.panto = { ...d.panto, ...(c.panto || {}) };
   if (!Array.isArray(out.panto.terms)) out.panto.terms = d.panto.terms;
-  out.zwl = { ...d.zwl, ...(c.zwl || {}) };
   out.finale = { ...d.finale, ...(c.finale || {}) };
   out.media = { ...d.media, ...(c.media || {}) };
+  out.mix = { ...d.mix, ...(c.mix || {}) };
+  out.mix.items = (Array.isArray(c.mix?.items) ? c.mix.items : d.mix.items).map(x => ({ a: String(x?.a ?? ''), b: String(x?.b ?? ''), img: String(x?.img ?? '') }));
+  delete out._bilder;
   return out;
 }
 const loadContent = () => normalize(LS.get('wgs-content', null));
 const saveContent = C => LS.set('wgs-content', C);
 const tn = (C, t) => C?.teams?.[t]?.name || ('Team ' + (t + 1));
+
+// ======================= Bilder für „Wer steckt drin?“ =======================
+// Die Bilder liegen nur in diesem Browser (IndexedDB), nicht im öffentlichen Repository.
+const IMG = (() => {
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('wgs-bilder', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = (mode, f) => db().then(d => new Promise((res, rej) => { const t = d.transaction('img', mode); const r = f(t.objectStore('img')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));
+  return { get: id => tx('readonly', st => st.get(id)), put: (id, blob) => tx('readwrite', st => { st.put(blob, id); }), del: id => tx('readwrite', st => { st.delete(id); }) };
+})();
+const MIXMIN = .25;  // am Ende ist ein Bild noch ein Viertel wert
+const mixVal = (C, ms) => { const p = Math.min(1, ms / ((Number(C.mix.sec) || 30) * 1000)); return Math.round((Number(C.mix.pts) || 0) * (1 - (1 - MIXMIN) * p) / 10) * 10; };
+const mixHalf = v => Math.max(10, Math.round(v / 20) * 10);
 
 // ======================= Netzwerk =======================
 // Echt: MQTT-Nachrichtenserver über WebSocket (funktioniert in jedem Netz). Testmodus: BroadcastChannel zwischen Tabs.
@@ -364,7 +386,7 @@ const SND = {
 
 // ======================= Moderator-Panel (Handy & Laptop) =======================
 function duellPot(S, C) { const Q = C.duell[S.duell.idx]; if (!Q) return 0; return Q.a.reduce((s, a, k) => s + (S.duell.rev[k] === 'p' ? a.p : 0), 0); }
-const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['zwl','2 Wahrheiten'],['finale','Finale'],['sieger','Sieger']];
+const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['finale','Finale'],['sieger','Sieger']];
 
 function modPanel(S, C) {
   let h = `<div class="mp-scores">${[0,1].map(t => `<div class="mps" style="--tc:${TEAMC[t]}"><span>${esc(tn(C,t))}</span><b>${S.scores[t]}</b><div class="mpsb"><button data-cmd="${A({c:'score',team:t,d:-100})}">−100</button><button data-cmd="${A({c:'score',team:t,d:100})}">+100</button></div></div>`).join('')}</div>
@@ -414,17 +436,23 @@ const MP = {
     ${p.running ? `<div class="row"><button class="no" data-cmd="${A({c:'pstop'})}">Runde stoppen</button></div>` : ''}
     <p class="note">Zeig der Person, die vorspielt, dein Handy. Erraten in dieser Runde: ${p.round}</p>`;
   },
-  zwl: (S, C) => {
-    const z = S.zwl, votes = Object.values(z.votes), cnt = [1,2,3].map(x => votes.filter(v => v === x).length);
-    const top = Math.max(...cnt), maj = votes.length ? [1,2,3].filter((x, i) => cnt[i] === top) : [];
-    return `<div class="row">${[0,1].map(t => `<button class="${z.team === t ? 'on' : ''}" data-cmd="${A({c:'zteam',team:t})}">${esc(tn(C,t))} rät</button>`).join('')}</div>
-    <p class="note">Jemand aus ${esc(tn(C,1 - z.team))} erzählt drei Dinge über sich, ${esc(tn(C,z.team))} stimmt per Handy ab.</p>
-    <div class="row"><button class="b2" data-cmd="${A({c:'zopen'})}">${z.open ? 'Abstimmung neu starten' : 'Abstimmung starten'}</button></div>
-    <div class="mp-card"><div class="mp-k">Stimmen: ${votes.length}</div><div>1: ${cnt[0]} · 2: ${cnt[1]} · 3: ${cnt[2]}${maj.length ? ' → Mehrheit: ' + maj.join(' / ') : ''}</div></div>
-    <div class="mp-k">Welche Aussage war gelogen? (zeigt es auf dem TV)</div>
-    <div class="row">${[1,2,3].map(x => `<button class="${z.lie === x ? 'on' : ''}" data-cmd="${A({c:'zlie',n:x})}">${x}</button>`).join('')}</div>
-    <div class="row">${[0,1].map(t => `<button class="b1" data-cmd="${A({c:'zaward',team:t})}" ${z.awarded != null ? 'disabled' : ''}>+${C.zwl.pts} an ${esc(tn(C,t))}</button>`).join('')}</div>
-    <p class="note">Tipp: Lag die Mehrheit richtig, bekommt das ratende Team die Punkte, sonst das erzählende.</p>`;
+  mix: (S, C) => {
+    const x = S.mix, items = C.mix.items, it = items[x.idx];
+    if (!it) return '<p class="note">Noch keine Bilder angelegt. Im Fragen-Editor unter „Wer steckt drin?“ hinzufügen (auf dem Show-Laptop).</p>';
+    const fresh = !x.run && !x.buzz && !x.reveal && !x.el, names = [it.a, it.b];
+    let h = `<div class="mp-grid" style="--n:${Math.min(items.length, 6)}">${items.map((_, i) => `<button class="${i === x.idx ? 'on' : (S.mixUsed?.[i] ? 'used' : '')}" data-cmd="${A({c:'mpick',idx:i})}">${i + 1}</button>`).join('')}</div>
+    <div class="mp-card"><div class="mp-k">Bild ${x.idx + 1} von ${items.length}</div>${names.map((n, k) => `<div class="mp-a">Person ${k + 1}: <b>${esc(n || '–')}</b>${x.found[k] != null ? ' ✓ ' + esc(tn(C, x.found[k])) : ''}</div>`).join('')}</div>`;
+    if (fresh) h += `<div class="row"><button class="b2" data-cmd="${A({c:'mstart'})}">▶ Bild starten (${C.mix.sec} Sek.)</button></div><p class="note">Das Bild wird langsam schärfer. Je früher richtig geraten wird, desto mehr Punkte (Start: ${C.mix.pts}).</p>`;
+    else if (x.run) h += `<div class="mp-k">Bild wird schärfer, Buzzer offen …</div>`;
+    if (x.buzz) { const hv = mixHalf(x.buzz.v);
+      h += `<div class="row"><div class="mp-buzz" style="--tc:${TEAMC[x.buzz.team]}">🔔 ${esc(x.buzz.name)} (${esc(tn(C,x.buzz.team))}) · Wert ${x.buzz.v}</div></div>
+      <p class="note">Wen hat das Team richtig genannt? Antippen, dann „Werten“. Nichts angetippt = falsch.</p>
+      <div class="row">${names.map((n, k) => `<button class="${x.mark[k] ? 'on' : ''}" data-cmd="${A({c:'mmark',k})}" ${x.found[k] != null ? 'disabled' : ''}>${x.mark[k] ? '✓ ' : ''}${esc(n || 'Person ' + (k + 1))}</button>`).join('')}</div>
+      <div class="row"><button class="ok" data-cmd="${A({c:'mdone'})}">Werten (+${hv} pro Person)</button></div>`; }
+    if (x.locked.length && !x.reveal) h += `<p class="note">Raus bei diesem Bild: ${x.locked.map(t => esc(tn(C,t))).join(', ')}</p>`;
+    if (!x.reveal && !fresh) h += `<div class="row"><button data-cmd="${A({c:'mreveal'})}">Auflösen (Bild scharf + Namen)</button></div>`;
+    if (x.reveal) h += items[x.idx + 1] ? `<div class="row"><button class="b2" data-cmd="${A({c:'mpick',idx:x.idx + 1})}">Nächstes Bild →</button></div>` : '<p class="note">Das war das letzte Bild.</p>';
+    return h;
   },
   finale: (S, C) => {
     const f = S.finale;
@@ -440,8 +468,9 @@ const MP = {
 function startTV() {
   let C = loadContent();
   const freshDuell = idx => ({ idx, rev: {}, strikes: 0, open: false, buzz: null, awarded: null, won: 0, xflash: 0 });
-  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0),
-    panto: { team: 0, running: false, endsAt: 0, ti: 0, round: 0 }, zwl: { team: 1, votes: {}, open: false, lie: null, awarded: null },
+  const freshMix = idx => ({ idx, run: false, t0: 0, el: 0, buzz: null, locked: [], found: [null, null], mark: [false, false], reveal: false, last: null });
+  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {},
+    panto: { team: 0, running: false, endsAt: 0, ti: 0, round: 0 },
     finale: { phase: 'intro', bets: {}, answers: {}, judged: {} }, flash: null });
   let S = LS.get('wgs-state', null) || freshState();
   S = { ...freshState(), ...S };
@@ -513,7 +542,10 @@ function startTV() {
       else if (k.open) { v.kind = 'buzz'; v.locked = k.locked.includes(p.team); v.msg = v.locked ? 'Dein Team ist bei dieser Frage raus.' : 'Jetzt buzzern!'; }
       else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich geht der Buzzer auf …'; }
     if (sc === 'duell') { const d = S.duell; if (d.open) { v.kind = 'buzz'; v.msg = 'Face-off: schnell sein!'; } else if (d.buzz) v.msg = `🔔 ${d.buzz.name} war am schnellsten!`; else v.msg = 'Familien-Duell: Antworten laut sagen.'; }
-    if (sc === 'zwl') { const z = S.zwl; if (p.team === z.team && z.open) { v.kind = 'vote3'; v.mine = z.votes[cid] ?? null; v.msg = 'Welche Aussage ist gelogen?'; } else if (p.team !== z.team) v.msg = 'Dein Team erzählt, die anderen raten.'; else v.msg = 'Gut zuhören …'; }
+    if (sc === 'mix') { const x = S.mix;
+      if (x.buzz) v.msg = `🔔 ${x.buzz.name} war am schnellsten!`;
+      else if (x.run) { v.kind = 'buzz'; v.locked = x.locked.includes(p.team); v.msg = v.locked ? 'Dein Team ist bei diesem Bild raus.' : 'Wer steckt drin? Buzzern!'; }
+      else v.msg = x.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich geht’s los: Wer steckt im Bild?'; }
     if (sc === 'finale') { const f = S.finale;
       if (f.phase === 'bet') { v.kind = 'bet'; v.max = Math.max(0, S.scores[p.team]); v.mine = f.bets[p.team] ?? null; v.prompt = `Euer Einsatz (0 bis ${v.max})`; }
       else if (f.phase === 'q') { v.kind = 'text'; v.prompt = 'Eure Antwort (eine pro Team)'; v.mine = f.answers[p.team] ?? null; }
@@ -534,12 +566,13 @@ function startTV() {
     if (S.screen === 'lobby' || S.screen === 'board') { S.flash = { name: p.name, team: p.team, at: Date.now() }; SND.buzz(p.team); setTimeout(render, 2000); return sync(); }
     if (S.screen === 'clue') { const k = S.clue; if (!k || !k.open || k.buzz || k.locked.includes(p.team) || C.jeopardy[k.ci].type === 'schaetzen') return;
       k.buzz = { name: p.name, team: p.team }; k.open = false; k.result = null; stopSong(); SND.buzz(p.team); return sync(); }
+    if (S.screen === 'mix') { const x = S.mix; if (!x.run || x.buzz || x.reveal || x.locked.includes(p.team)) return;
+      x.el = Date.now() - x.t0; x.run = false; x.buzz = { name: p.name, team: p.team, v: mixVal(C, x.el) }; x.last = null; SND.buzz(p.team); return sync(); }
     if (S.screen === 'duell') { const d = S.duell; if (!d.open || d.buzz) return; d.buzz = { name: p.name, team: p.team }; d.open = false; SND.buzz(p.team); return sync(); }
   }
   function playerAction(cid, p, m) {
     if (m.t === 'buzz') return buzz(p);
     if (m.t === 'num' && S.screen === 'clue' && S.clue?.open && !S.clue.reveal) { const v = Number(String(m.v).replace(',', '.')); if (!isFinite(v)) return; S.clue.est[p.team] = { v, by: p.name }; return sync(); }
-    if (m.t === 'vote' && S.screen === 'zwl' && S.zwl.open && p.team === S.zwl.team && [1,2,3].includes(m.v)) { S.zwl.votes[cid] = m.v; return sync(); }
     if (m.t === 'bet' && S.screen === 'finale' && S.finale.phase === 'bet') { const max = Math.max(0, S.scores[p.team]); const v = Math.round(Number(String(m.v).replace(',', '.'))); if (!isFinite(v)) return; S.finale.bets[p.team] = Math.max(0, Math.min(max, v)); return sync(); }
     if (m.t === 'text' && S.screen === 'finale' && S.finale.phase === 'q') { S.finale.answers[p.team] = String(m.v || '').slice(0, 80); return sync(); }
   }
@@ -572,10 +605,15 @@ function startTV() {
       case 'pgot': if (!S.panto.running) return; S.scores[S.panto.team] += C.panto.pts; S.panto.round++; S.panto.ti++; SND.right(); break;
       case 'pskip': S.panto.ti++; break;
       case 'pstop': S.panto.running = false; pvStop(0); break;
-      case 'zteam': S.zwl = { team: m.team, votes: {}, open: false, lie: null, awarded: null }; break;
-      case 'zopen': Object.assign(S.zwl, { votes: {}, open: true, lie: null, awarded: null }); break;
-      case 'zlie': S.zwl.lie = m.n; S.zwl.open = false; break;
-      case 'zaward': if (S.zwl.awarded != null) return; S.scores[m.team] += Number(C.zwl.pts) || 0; S.zwl.awarded = m.team; SND.right(); break;
+      case 'mpick': if (!C.mix.items[m.idx]) return; S.mix = freshMix(m.idx); break;
+      case 'mstart': { const x = S.mix; if (x.run || x.buzz || x.reveal || !C.mix.items[x.idx]) return; x.run = true; x.t0 = Date.now() - x.el; break; }
+      case 'mmark': { const x = S.mix; if (!x.buzz || x.found[m.k] != null) return; x.mark[m.k] = !x.mark[m.k]; break; }
+      case 'mdone': { const x = S.mix; if (!x.buzz) return; const t = x.buzz.team, hv = mixHalf(x.buzz.v); let n = 0;
+        [0, 1].forEach(k => { if (x.mark[k] && x.found[k] == null) { x.found[k] = t; S.scores[t] += hv; n++; } });
+        x.mark = [false, false]; x.last = { team: t, pts: n * hv }; if (!x.locked.includes(t)) x.locked.push(t); x.buzz = null;
+        if (x.found.every(f => f != null) || x.locked.length > 1) { x.reveal = true; S.mixUsed[x.idx] = true; } else { x.run = true; x.t0 = Date.now() - x.el; }
+        n ? SND.right() : SND.wrong(); break; }
+      case 'mreveal': { const x = S.mix; if (x.reveal) return; if (x.run) x.el = Date.now() - x.t0; x.run = false; x.buzz = null; x.reveal = true; S.mixUsed[x.idx] = true; break; }
       case 'fphase': if (m.p === 'intro') S.finale = { phase: 'intro', bets: {}, answers: {}, judged: {} }; else S.finale.phase = m.p; break;
       case 'fjudge': { const f = S.finale; if (f.judged[m.team] != null) return; const b = Number(f.bets[m.team]) || 0; S.scores[m.team] += m.ok ? b : -b; f.judged[m.team] = !!m.ok; m.ok ? SND.right() : SND.wrong(); break; }
       default: return;
@@ -641,14 +679,20 @@ function startTV() {
     panto: () => { const p = S.panto; if (pvShown) return `<div class="vov"><span class="vteam" style="--tc:${TEAMC[p.team]}">${esc(teamName(p.team))} spielt</span><span class="vtime" id="timer">${fmtT(p.running ? p.endsAt - Date.now() : 0)}</span><span>Erraten: ${p.round}</span></div>`; return `<section class="center"><div class="clue-head">Pantomime</div><div class="pt" style="--tc:${TEAMC[p.team]}">${esc(teamName(p.team))} ist dran</div>
       <div class="timer" id="timer">${fmtT(p.running ? p.endsAt - Date.now() : C.panto.sec * 1000)}</div>
       <div class="sub">${p.running ? 'Erraten: <b>' + p.round + '</b> · +' + C.panto.pts + ' pro Begriff' : (p.round ? 'Runde vorbei: <b>' + p.round + '</b> Begriffe erraten!' : 'Eine Person spielt vor, das eigene Team rät. Der Begriff steht auf dem Moderator-Handy.')}</div></section>`; },
-    zwl: () => {
-      const z = S.zwl, other = 1 - z.team, votes = Object.values(z.votes), n = [1,2,3].map(x => votes.filter(v => v === x).length);
-      const tot = Object.values(S.players).filter(p => p.team === z.team).length;
-      return `<section class="center"><h2>Zwei Wahrheiten, eine Lüge</h2>
-        <div class="sub">Jemand aus <b style="color:${TEAMC[other]}">${esc(teamName(other))}</b> erzählt drei Dinge. <b style="color:${TEAMC[z.team]}">${esc(teamName(z.team))}</b> stimmt per Handy ab: Was ist gelogen?</div>
-        <div class="z3">${[1,2,3].map(x => `<div class="zbox ${z.lie === x ? 'lie' : ''}"><b>${x}</b>${z.lie ? `<span>${n[x-1]} Stimme${n[x-1] === 1 ? '' : 'n'}</span>` : ''}${z.lie === x ? '<em>Gelogen!</em>' : ''}</div>`).join('')}</div>
-        ${z.lie ? '' : `<div class="hint ${z.open ? 'pulse' : ''}">${z.open ? votes.length + ' von ' + tot + ' haben abgestimmt' : 'Erzählt eure drei Aussagen!'}</div>`}
-        ${z.awarded != null ? `<div class="res ok">+${C.zwl.pts} für ${esc(teamName(z.awarded))}</div>` : ''}</section>`;
+    mix: () => {
+      const x = S.mix, items = C.mix.items, it = items[x.idx];
+      if (!it) return '<section class="center"><h1 class="title">Wer steckt drin?</h1><div class="sub">Noch keine Bilder angelegt (Fragen-Editor → „Wer steckt drin?“).</div></section>';
+      const fresh = !x.run && !x.buzz && !x.reveal && !x.el, has = PICS[it.img] instanceof Image;
+      const names = [it.a, it.b].map((n, k) => { const f = x.found[k];
+        return f != null ? `<div class="mixn ok" style="--tc:${TEAMC[f]}">✓ ${esc(n)}</div>` : x.reveal ? `<div class="mixn rev">${esc(n)}</div>` : `<div class="mixn">Person ${k + 1}: ???</div>`; }).join('');
+      let bar;
+      if (x.buzz) bar = `<div class="buzzer-win sm" style="--tc:${TEAMC[x.buzz.team]}">🔔 ${esc(x.buzz.name)}<small>${esc(teamName(x.buzz.team))}</small></div><div class="mixval">${mixHalf(x.buzz.v)} pro Person</div>`;
+      else if (x.reveal) bar = x.last ? `<div class="res ${x.last.pts ? 'ok' : 'no'}">${x.last.pts ? '+' + x.last.pts + ' für ' + esc(teamName(x.last.team)) : 'Leider falsch!'}</div>` : '';
+      else if (x.run) bar = `<div class="mixval">Wert<b id="mixv">${mixVal(C, Date.now() - x.t0)}</b></div><div class="hint pulse">Buzzer offen!</div>${x.last ? `<div class="res ${x.last.pts ? 'ok' : 'no'}">${x.last.pts ? '+' + x.last.pts + ' für ' + esc(teamName(x.last.team)) : esc(teamName(x.last.team)) + ' ist raus'}</div>` : ''}`;
+      else bar = `<div class="sub">Zwei Gesichter, ein Bild. Wer steckt drin?</div>`;
+      return `<section class="mix"><div class="clue-head">Wer steckt drin? · Bild ${x.idx + 1} von ${items.length}</div>
+        ${has ? `<div class="mixpic"><canvas id="mixc"></canvas></div>` : `<div class="sub">${PICS[it.img] === 'loading' ? 'Bild wird geladen …' : 'Kein Bild gefunden. Wurde es auf diesem Laptop im Fragen-Editor hochgeladen?'}</div>`}
+        <div class="mixnames">${names}</div><div class="mixbar">${bar}</div></section>`;
     },
     finale: () => {
       const f = S.finale, head = `<div class="clue-head">Finale · ${esc(C.finale.cat)}</div>`;
@@ -663,6 +707,26 @@ function startTV() {
       return `<section class="center"><div class="sub">Und gewonnen hat …</div><h1 class="title" style="font-size:8vw;color:${w < 0 ? 'var(--gold)' : TEAMC[w]}">${w < 0 ? 'Unentschieden!' : esc(teamName(w))}</h1>
         <div class="final">${[0,1].map(t => `<div style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${S.scores[t]}</b></div>`).join('')}</div><div class="sub">Frohe Weihnachten! 🎄</div></section>`; }
   };
+  // ---- Bilder für „Wer steckt drin?“: von grob verpixelt bis scharf ----
+  const PICS = {}; let mixCv = null, mixCols = -1; const mixOff = document.createElement('canvas');
+  function loadPics() {
+    for (const it of C.mix.items) { const id = it.img; if (!id || PICS[id]) continue; PICS[id] = 'loading';
+      IMG.get(id).then(b => { if (!b) { PICS[id] = 'missing'; lastHTML = ''; return render(); } const im = new Image(); im.onload = () => { PICS[id] = im; lastHTML = ''; render(); }; im.onerror = () => { PICS[id] = 'missing'; }; im.src = URL.createObjectURL(b); })
+        .catch(() => { PICS[id] = 'missing'; }); }
+  }
+  function drawMix() {
+    const cv = document.getElementById('mixc'), it = C.mix.items[S.mix.idx], im = it && PICS[it.img]; if (!cv || !(im instanceof Image)) return;
+    const x = S.mix, ms = x.run ? Date.now() - x.t0 : x.el, p = x.reveal ? 1 : Math.min(1, ms / ((Number(C.mix.sec) || 30) * 1000));
+    const W = im.naturalWidth, H = im.naturalHeight, cols = p >= 1 ? 0 : Math.max(3, Math.round(4 * Math.pow(30, p)));
+    if (cv === mixCv && cols === mixCols) return; mixCv = cv; mixCols = cols;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const ctx = cv.getContext('2d');
+    if (!cols) { ctx.imageSmoothingEnabled = true; ctx.drawImage(im, 0, 0, W, H); return; }
+    const rows = Math.max(2, Math.round(cols * H / W)); mixOff.width = cols; mixOff.height = rows;
+    const o = mixOff.getContext('2d'); o.imageSmoothingEnabled = true; o.drawImage(im, 0, 0, cols, rows);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(mixOff, 0, 0, cols, rows, 0, 0, W, H);
+  }
+
   const STXT = { ready: '● Handys können sich verbinden', connecting: 'Verbinde mit dem Buzzer-Server …', busy: 'Raumcode wird noch freigegeben, gleich geht’s …', offline: '⚠ Keine Verbindung zum Server. Notfall: Tasten A und L' };
 
   function render() {
@@ -680,6 +744,7 @@ function startTV() {
     const scroll = document.querySelector('.dbody')?.scrollTop || 0;
     $('#app').innerHTML = html;
     const db = document.querySelector('.dbody'); if (db) db.scrollTop = scroll;
+    mixCv = null; drawMix();
     if (window.QRCode) {
       const q1 = $('#qr1'), q2 = $('#qr2');
       if (q1) new QRCode(q1, { text: urlFor('spieler'), width: 300, height: 300, colorDark: '#0b2a20', colorLight: '#fff7e8', correctLevel: QRCode.CorrectLevel.M });
@@ -702,14 +767,15 @@ function startTV() {
     if (k === 'f') { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (x) {} }
     if (k === 'a' || k === 'l') { audioInit(); buzz({ name: 'Taste ' + k.toUpperCase(), team: k === 'a' ? 0 : 1 }); }
   });
-  addEventListener('storage', e => { if (e.key === 'wgs-content') { C = loadContent(); loadVideos(); sync(); } });
+  addEventListener('storage', e => { if (e.key === 'wgs-content') { C = loadContent(); loadVideos(); loadPics(); sync(); } });
   setInterval(() => {
+    if (S.screen === 'mix') { drawMix(); const mv = document.getElementById('mixv'); if (mv && S.mix.run) mv.textContent = mixVal(C, Date.now() - S.mix.t0); }
     const el = document.getElementById('timer'), el2 = document.getElementById('mp-timer');
     if (S.panto.running) { const ms = S.panto.endsAt - Date.now(); [el, el2].forEach(x => { if (x) { x.textContent = fmtT(ms); x.classList.toggle('low', ms < 10000); } });
       if (ms <= 0) { S.panto.running = false; SND.end(); pvStop(3000); sync(); } }
   }, 200);
 
-  loadVideos();
+  loadVideos(); loadPics();
   hostNet(CODE, onConn, s => { STATUS = s; render(); });
   render();
 }
@@ -751,8 +817,7 @@ function startPlayer() {
         const isText = v.kind === 'text', f = v.kind === 'number' ? 'num' : v.kind;
         body = `<form class="pform" data-form="${f}"><label for="inp">${esc(v.prompt)}</label><input id="inp" ${isText ? 'type="text" maxlength="80"' : `type="number" inputmode="decimal" step="any"${v.kind === 'bet' ? ' min="0"' : ''}`} autocomplete="off" required><button class="b2">Senden</button></form>
           <p class="pmsg">${v.mine != null ? (v.kind === 'bet' ? 'Euer Einsatz: ' : v.kind === 'text' ? 'Eure Antwort: ' : 'Euer Tipp: ') + esc(v.kind === 'number' ? fmt(v.mine) : v.mine) + '<br><span class="note">Ihr könnt noch ändern.</span>' : ''}</p>`;
-      } else if (v.kind === 'vote3') body = `<p class="pmsg">${esc(v.msg)}</p><div class="v3">${[1,2,3].map(x => `<button class="${v.mine === x ? 'on' : ''}" data-act="vote" data-v="${x}">${x}</button>`).join('')}</div>`;
-      else body = `<div class="pwait">${esc(v.msg)}</div>`;
+      } else body = `<div class="pwait">${esc(v.msg)}</div>`;
       h = `<div class="pl"><header class="ph" style="--tc:${tc}"><div><small>${esc(v.me.name)} spielt für</small><b>${esc(v.teams[v.me.team])}</b></div><div class="psc">${v.scores[0]} : ${v.scores[1]}</div></header>
         <main class="pmain">${body}</main><footer class="pfoot"><button class="link" data-act="chg">Name oder Team ändern</button></footer></div>`;
     }
@@ -764,7 +829,6 @@ function startPlayer() {
   document.addEventListener('pointerdown', e => { keepAwake(); const b = e.target.closest('#buzz'); if (!b || b.disabled) return; e.preventDefault(); net.send({ t: 'buzz' }); b.classList.add('pressed'); try { navigator.vibrate?.(60); } catch (x) {} setTimeout(() => b.classList.remove('pressed'), 160); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
-    if (b.dataset.act === 'vote') { net.send({ t: 'vote', v: Number(b.dataset.v) }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'chg') { editing = true; render(); }
   });
   document.addEventListener('submit', e => {
@@ -820,9 +884,9 @@ function startEditor() {
     return h + '</div>';
   }
   function render() {
-    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['fin','Finale']];
+    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['fin','Finale']];
     let b = '';
-    if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Punkte bei „Zwei Wahrheiten, eine Lüge“', 'zwl.pts', C.zwl.pts, 'number')}</div></div>
+    if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}</div></div>
       <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
       <p class="note">Das Pantomime-Video endet immer genau mit der Rundenzeit. Fehlt eine Datei, läuft die Show ohne Video weiter.</p>
       <p class="note">Alles wird automatisch in diesem Browser gespeichert. Öffnest du die Show am Abend auf einem anderen Gerät: hier „Datei herunterladen“ und dort „Datei laden“.</p></div>`;
@@ -834,10 +898,18 @@ function startEditor() {
       <div class="row"><button data-act="ddel" data-k="${k}">Frage löschen</button></div></div>`).join('') + `<div class="row"><button class="b2" data-act="dadd">+ Frage hinzufügen</button></div>`;
     if (TAB === 'panto') b = `<div class="box"><div class="grid2">${fld('Sekunden pro Runde', 'panto.sec', C.panto.sec, 'number')}${fld('Punkte pro erratenem Begriff', 'panto.pts', C.panto.pts, 'number')}</div>
       <label class="fld">Begriffe, einer pro Zeile<textarea data-p="panto.terms" data-kind="lines" style="min-height:320px">${esc(C.panto.terms.join('\n'))}</textarea></label></div>`;
+    if (TAB === 'mix') b = `<div class="box"><p class="note">Ein KI-Mischbild aus zwei Personen (z. B. ein Promi und jemand aus der Familie). Auf dem Fernseher startet es stark verpixelt und wird langsam scharf. Wer buzzert, nennt beide Personen. Jede richtige Person bringt die Hälfte des aktuellen Werts.</p>
+      <div class="grid2">${fld('Sekunden bis das Bild scharf ist', 'mix.sec', C.mix.sec, 'number', 'min="5"')}${fld('Punkte zu Beginn (für beide Personen zusammen)', 'mix.pts', C.mix.pts, 'number', 'min="0" step="10"')}</div>
+      <p class="note"><b>Wichtig:</b> Die Bilder werden nur in diesem Browser auf diesem Gerät gespeichert, nicht im Internet. Lade sie deshalb auf dem Laptop hoch, der am Abend am Fernseher hängt. „Datei herunterladen“ nimmt die Bilder mit.</p></div>`
+      + C.mix.items.map((it, k) => `<div class="box"><h3>Bild ${k + 1}</h3><div class="mixed"><div class="mixthumb" data-img="${esc(it.img)}">${it.img ? 'lädt …' : 'Noch kein Bild'}</div>
+        <div style="display:grid;gap:10px"><div class="grid2">${fld('Person 1', `mix.items.${k}.a`, it.a, 'text', 'placeholder="z. B. Will Smith"')}${fld('Person 2', `mix.items.${k}.b`, it.b, 'text', 'placeholder="z. B. Kiru"')}</div>
+        <div class="row"><label class="btn">${it.img ? 'Anderes Bild wählen' : 'Bild wählen'}<input type="file" accept="image/*" data-mixfile="${k}" hidden></label><button data-act="mdel" data-k="${k}">Löschen</button></div></div></div></div>`).join('')
+      + `<div class="row"><button class="b2" data-act="madd">+ Bild hinzufügen</button></div>`;
     if (TAB === 'fin') b = `<div class="box">${fld('Kategorie (wird vor dem Setzen gezeigt)', 'finale.cat', C.finale.cat)}${fld('Frage', 'finale.q', C.finale.q)}${fld('Antwort', 'finale.a', C.finale.a)}</div>`;
     $('#app').innerHTML = `<div class="wrap ed"><div class="bar"><a href="${esc(BASE)}">← Start</a><h1 style="flex:1 1 200px;margin:0">Fragen bearbeiten</h1><span class="saved" id="saved">Gespeichert ✓</span>
       <button data-act="dl">Datei herunterladen</button><button data-act="ul">Datei laden</button><button data-act="def">Standard wiederherstellen</button><input type="file" id="file" accept=".json,application/json" hidden></div>
       <div class="tabs">${tabs.map(([k, l]) => `<button class="${TAB === k ? 'on' : ''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}</div>${b}</div>`;
+    document.querySelectorAll('.mixthumb[data-img]').forEach(el => { const id = el.dataset.img; if (id) IMG.get(id).then(bl => { el.innerHTML = bl ? `<img alt="" src="${URL.createObjectURL(bl)}">` : 'Bild fehlt auf diesem Gerät'; }).catch(() => {}); });
   }
   function setPath(o, path, v) { const ks = path.split('.'); let x = o; for (let i = 0; i < ks.length - 1; i++) x = x[ks[i]]; x[ks.at(-1)] = v; }
   function save() { saveContent(C); const s = $('#saved'); if (s) { s.classList.add('show'); clearTimeout(t0); t0 = setTimeout(() => s.classList.remove('show'), 1200); } }
@@ -855,12 +927,30 @@ function startEditor() {
     if (a === 'dadd') { C.duell.push({ q: 'Neue Frage', a: [{ t: 'Antwort 1', p: 40 }, { t: 'Antwort 2', p: 30 }, { t: 'Antwort 3', p: 20 }] }); save(); render(); }
     if (a === 'ddel' && confirm('Diese Duell-Frage löschen?')) { C.duell.splice(Number(b.dataset.k), 1); save(); render(); }
     if (a === 'def' && confirm('Alle Fragen auf meine Vorschläge zurücksetzen? Deine Änderungen gehen verloren.')) { C = normalize(null); save(); render(); }
-    if (a === 'dl') { const blob = new Blob([JSON.stringify(C, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'gameshow-fragen.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+    if (a === 'madd') { C.mix.items.push({ a: '', b: '', img: '' }); save(); render(); }
+    if (a === 'mdel' && confirm('Dieses Bild löschen?')) { const [it] = C.mix.items.splice(Number(b.dataset.k), 1); if (it?.img) IMG.del(it.img).catch(() => {}); save(); render(); }
+    if (a === 'dl') (async () => { const out = clone(C); out._bilder = {};
+      for (const it of C.mix.items) if (it.img) { const bl = await IMG.get(it.img).catch(() => null); if (bl) out._bilder[it.img] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(bl); }); }
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'gameshow-fragen.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); })();
     if (a === 'ul') $('#file').click();
   });
   document.addEventListener('change', e => {
     if (e.target.id !== 'file' || !e.target.files[0]) return;
-    e.target.files[0].text().then(t => { C = normalize(JSON.parse(t)); save(); render(); }).catch(() => alert('Die Datei konnte nicht gelesen werden.'));
+    e.target.files[0].text().then(async t => { const j = JSON.parse(t);
+      for (const [id, url] of Object.entries(j._bilder || {})) await IMG.put(id, await (await fetch(url)).blob());
+      C = normalize(j); save(); render(); }).catch(() => alert('Die Datei konnte nicht gelesen werden.'));
+  });
+  // Bild verkleinern (max. 1600 px) und nur lokal speichern
+  async function shrink(file) {
+    const u = URL.createObjectURL(file), im = new Image(); im.src = u; await im.decode(); URL.revokeObjectURL(u);
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+    cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    return new Promise(r => cv.toBlob(r, 'image/jpeg', .88));
+  }
+  document.addEventListener('change', e => {
+    const k = e.target.dataset?.mixfile; if (k == null || !e.target.files[0]) return; const it = C.mix.items[Number(k)]; if (!it) return;
+    shrink(e.target.files[0]).then(async bl => { const id = 'm' + uid() + uid(); await IMG.put(id, bl); if (it.img) IMG.del(it.img).catch(() => {}); it.img = id; save(); render(); })
+      .catch(() => alert('Dieses Bild konnte nicht gelesen werden. Bitte als JPG oder PNG speichern und nochmal versuchen.'));
   });
   render();
 }
@@ -868,7 +958,7 @@ function startEditor() {
 // ======================= Startseite =======================
 function startHome() {
   $('#app').innerHTML = `<div class="wrap start"><h1>Die große<br>Weihnachts-Gameshow</h1>
-    <p class="sub" style="font-size:18px;max-width:60ch">Jeopardy-Brett, Familien-Duell, Pantomime, Zwei Wahrheiten und eine Lüge und ein Finale mit Einsatz. Gebuzzert wird mit dem Handy.</p>
+    <p class="sub" style="font-size:18px;max-width:60ch">Jeopardy-Brett, Pantomime, Familien-Duell, „Wer steckt drin?“ und ein Finale mit Einsatz. Gebuzzert wird mit dem Handy.</p>
     <div class="cards">
       <a class="card" href="?rolle=tv"><b>Show starten</b><span>Auf dem Laptop am Fernseher öffnen. Zeigt Brett, Punkte und die QR-Codes für die Handys.</span></a>
       <a class="card" href="?rolle=editor"><b>Fragen bearbeiten</b><span>Kategorien, Fragen, Song-Links, Duell-Antworten, Pantomime-Begriffe, Teamnamen und PIN.</span></a>

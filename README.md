@@ -17,6 +17,7 @@ Hinweis: Die Seite ist öffentlich, aber nur wer den Link kennt, findet sie. Die
 - **Fragen bearbeiten** öffnen, am besten auf dem Laptop, der am Abend am Fernseher hängt.
 - Bei den **Song-Intros** die YouTube-Links einfügen (Startsekunde und Dauer wählen).
 - PIN und Teamnamen unter „Allgemein“ anpassen.
+- **Wer steckt drin?**: Mischbilder (z. B. Promi + Familienmitglied) hochladen und beide Namen eintragen. Die Bilder bleiben nur im Browser des Geräts, auf dem du sie hochlädst. Deshalb den Laptop vom Abend benutzen.
 - Wird am Abend ein anderes Gerät genutzt: im Editor **Datei herunterladen** und auf dem anderen Gerät **Datei laden**.
 - **Testmodus** auf der Startseite: Fernseher, Spieler und Moderator in mehreren Tabs ausprobieren.
 - **Generalprobe:** einmal echt mit „Show starten“ und 2–3 Handys im selben WLAN.
@@ -26,7 +27,7 @@ Hinweis: Die Seite ist öffentlich, aber nur wer den Link kennt, findet sie. Die
 1. Laptop per HDMI an den Fernseher, Startseite öffnen, **Show starten**.
 2. Alle scannen den großen QR-Code, geben ihren Namen ein und wählen ein Team.
 3. Du scannst den kleinen Moderator-QR-Code und gibst die PIN ein. Ab da steuerst du alles vom Handy: Fragen öffnen, Buzzer freigeben, richtig/falsch, Duell-Antworten aufdecken, Pantomime-Timer, Finale.
-4. Reihenfolge: Lobby → Brett → Pantomime → Duell → (2 Wahrheiten) → Finale → Sieger.
+4. Reihenfolge: Lobby → Brett → Pantomime → Duell → Wer steckt drin? → Finale → Sieger.
 
 ## 4. Notfall
 

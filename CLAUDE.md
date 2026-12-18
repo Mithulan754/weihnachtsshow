@@ -27,12 +27,13 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 ## Spielablauf und Bildschirme (`S.screen`)
 
-`lobby` → `intro` → `board`/`clue` (Jeopardy 5×5) → `panto` → `duell` → `zwl` (optional) → `finale` → `sieger`
+`lobby` → `intro` → `board`/`clue` (Jeopardy 5×5) → `panto` → `duell` → `mix` → `finale` → `sieger`
 
 - **Jeopardy:** Kategorien vom Typ `normal`, `emoji`, `schaetzen` (beide Teams tippen eine Zahl, das nähere gewinnt automatisch), `song` (YouTube-Link mit Start/Dauer; Links müssen noch eingetragen werden).
 - **Familien-Duell:** „typische“ Antworten mit geschätzten Punkten (keine echte Umfrage, so gewollt).
 - **Pantomime:** Begriff steht nur auf dem Moderator-Handy. Mit Video (s. u.) läuft es im Vollbild mit Countdown-Overlay.
-- **Zwei Wahrheiten, eine Lüge:** ratendes Team stimmt per Handy ab.
+- **Wer steckt drin?** (`mix`): KI-Mischbild aus zwei Personen (z. B. Promi + Familienmitglied), von Mithulan erstellt. Startet grob verpixelt (Canvas, Spalten `4·30^p`) und wird in `C.mix.sec` Sekunden scharf; Wert sinkt linear von `C.mix.pts` auf 25 %. Buzzern friert Zeit und Wert ein; Moderator tippt an, welche Person(en) richtig waren, jede bringt den halben Wert. Danach ist das Team bei diesem Bild gesperrt, das andere darf weiter (Bild läuft weiter). **Bilder liegen nur lokal in IndexedDB** (`wgs-bilder`, max. 1600 px JPEG), bewusst nicht im öffentlichen Repo; `C.mix.items[].img` ist nur die ID. Der Editor-Export nimmt sie als `_bilder` (Data-URLs) mit.
+- „Zwei Wahrheiten, eine Lüge“ wurde auf Wunsch entfernt (Dez. 2026).
 - **Finale:** Einsatz per Handy (gedeckelt auf den eigenen Punktestand), Antwort per Handy, Moderator wertet.
 
 ## Videos
@@ -44,16 +45,19 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 ## Offen
 
-- [ ] `intro.mp4` einbauen, wenn Mithulan es liefert (ggf. schneiden/komprimieren)
+- [ ] `intro.mp4` einbauen, wenn Mithulan es liefert (ggf. schneiden/komprimieren). **Erst nachdem das Spiel fertig ist, als eigenes Projekt.** Ziel: komplett neues, deutlich besseres Intro, **1–2 Minuten** lang, gleiche Grundidee. Claude kann keine realistischen Szenen erzeugen. Arbeitsteilung: Claude schreibt Drehbuch und Szenen-Prompts für Google Flow, Mithulan erzeugt die Szenen, Claude schneidet zusammen und ergänzt Nachrichten-Grafiken (Bauchbinde „WEIHNACHTSSCHAU“, Laufband, Eilmeldung). Version 1 (30 s, 4K, 128 MB) liegt in iCloud unter `05_Projekte & Gewerbe/Weihnachtsfeier_Swiss_2026/Intro/Intro_V1/`. Ablauf V1: 0–13 s Sprecher am Pult, 13–17 s Glühwein exen, 19–22 s Dampfwolke, 22–24 s Logo baut sich auf, 24–30 s Logo steht (zu lang).
 - [ ] YouTube-Links für die 5 Song-Intros (macht Mithulan im Editor)
 - [ ] Insider-Sprüche (waren für Laufband/Animationen angefragt, noch nicht geliefert)
 - [ ] Fragen von Mithulan durchsehen lassen
+- [ ] Mischbilder für „Wer steckt drin?“ erstellen und im Editor auf dem Show-Laptop hochladen
+- [ ] Zweites neues Spiel (Idee kommt noch von Mithulan)
 - [ ] Generalprobe mit mehreren Handys
 
 ## Testen
 
 - Tests in `tests/` (Python + Playwright, Chromium):
-  - `test_testmodus.py`: komplette Show im Testmodus (TV, 4 Spieler, Moderator)
+  - `test_testmodus.py`: komplette Show im Testmodus (TV, 4 Spieler, Moderator); braucht ein Gesichtsfoto unter `tests/out/face.jpg` für „Wer steckt drin?“
+  - Playwright ist auf Mithulans Mac nicht installiert; alternativ im eingebauten Browser mit `python3 -m http.server 8766` testen
   - `test_mqtt.py`: echter MQTT-Weg mit lokalem Broker (`tests/broker.js`, `npm i aedes aedes-server-factory`), getrennte Browser-Kontexte, inkl. TV-Neuladen
   - `test_videos.py`: Intro-Fallback und Pantomime-Video-Timing (braucht eine kurze `ptest.webm` im Root, nicht committen)
 - Lokaler Server muss **Range-Requests** können, sonst funktioniert das Video-Spulen nicht: `pip install rangehttpserver && python3 -m RangeHTTPServer 8766`
