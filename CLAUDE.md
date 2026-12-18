@@ -27,12 +27,14 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 ## Spielablauf und Bildschirme (`S.screen`)
 
-`lobby` → `intro` → `board`/`clue` (Jeopardy 5×5) → `panto` → `duell` → `mix` → `finale` → `sieger`
+`lobby` → `intro` → `board`/`clue` (Jeopardy 5×5) → `panto` → `duell` → `mix` → `zeich` → `mow` → `finale` → `sieger` (Mithulan: damit sind alle Spiele komplett)
 
 - **Jeopardy:** Kategorien vom Typ `normal`, `emoji`, `schaetzen` (beide Teams tippen eine Zahl, das nähere gewinnt automatisch), `song` (YouTube-Link mit Start/Dauer; Links müssen noch eingetragen werden).
 - **Familien-Duell:** „typische“ Antworten mit geschätzten Punkten (keine echte Umfrage, so gewollt).
 - **Pantomime:** Begriff steht nur auf dem Moderator-Handy. Mit Video (s. u.) läuft es im Vollbild mit Countdown-Overlay.
 - **Wer steckt drin?** (`mix`): KI-Mischbild aus zwei Personen (z. B. Promi + Familienmitglied), von Mithulan erstellt. Startet grob verpixelt (Canvas, Spalten `4·30^p`) und wird in `C.mix.sec` Sekunden scharf; Wert sinkt linear von `C.mix.pts` auf 25 %. Buzzern friert Zeit und Wert ein; Moderator tippt an, welche Person(en) richtig waren, jede bringt den halben Wert. Danach ist das Team bei diesem Bild gesperrt, das andere darf weiter (Bild läuft weiter). **Bilder liegen nur lokal in IndexedDB** (`wgs-bilder`, max. 1600 px JPEG), bewusst nicht im öffentlichen Repo; `C.mix.items[].img` ist nur die ID. Der Editor-Export nimmt sie als `_bilder` (Data-URLs) mit.
+- **Handy-Zeichnen** (`zeich`): Moderator wählt Team und Zeichner (Vorschlag: wer noch nicht dran war). Der Zeichner bekommt Begriff + Zeichenfläche (4:3, 5 Stifte, Zurück, Löschen) aufs Handy; Striche gehen als `dpts`/`dundo`/`dclr` mit normierten Koordinaten (0–1) und Stift-Index an den TV, alle 70 ms gebündelt. Striche liegen nur im TV-Speicher (`DRAW`), nicht in `S`. `S.zeich.ti` = Begriff, `S.zeich.ep` = Zeichenfläche (bei Start/Erraten/Überspringen neu). Wie Pantomime: Zeit (Standard 90 s), Punkte pro Begriff.
+- **Mehr oder weniger?** (`mow`): Frage + Vergleichswert + richtige Richtung + Auflösungstext. Alle Spieler tippen am Handy, pro Team zählt die Mehrheit (`mowCount`), Gleichstand gibt halbe Punkte. Fakten in `DEFAULT.mow` vor dem Abend prüfen lassen.
 - „Zwei Wahrheiten, eine Lüge“ wurde auf Wunsch entfernt (Dez. 2026).
 - **Finale:** Einsatz per Handy (gedeckelt auf den eigenen Punktestand), Antwort per Handy, Moderator wertet.
 
@@ -50,7 +52,7 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 - [ ] Insider-Sprüche (waren für Laufband/Animationen angefragt, noch nicht geliefert)
 - [ ] Fragen von Mithulan durchsehen lassen
 - [ ] Mischbilder für „Wer steckt drin?“ erstellen und im Editor auf dem Show-Laptop hochladen
-- [ ] Zweites neues Spiel (Idee kommt noch von Mithulan)
+- [ ] Qualitätsprüfung der ganzen Show (als Nächstes geplant)
 - [ ] Generalprobe mit mehreren Handys
 
 ## Testen
