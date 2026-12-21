@@ -227,9 +227,9 @@ let SEND = () => {};
 
 // ======================= Standard-Inhalte =======================
 const DEFAULT = {
-  teams: [{ name: 'Team Rentier' }, { name: 'Team Schneemann' }],
+  teams: [{ name: 'Team Afronation' }, { name: 'Team Pantex' }],
   pin: '2412',
-  ver: 2,
+  ver: 3,
   rows: 4,
   duellX: 2,
   jeopardy: [
@@ -316,7 +316,9 @@ function normalize(c) {
     if (same(out.mow.items, ['Wie viele Menschen leben in der Schweiz?','Wie lang ist der Rhein?','Wie groß ist der Zürichsee?','Wie viele Gemeinden hat die Schweiz?','Wie viel Schokolade isst eine Person in der Schweiz pro Jahr?','Wie hoch liegt der Bahnhof Jungfraujoch?','Wie viel hat „Kevin – Allein zu Haus“ weltweit im Kino eingespielt?','Wie hoch spritzt der Jet d’eau in Genf?'])) out.mow.items = d.mow.items;
     [['panto', 100], ['zeich', 100], ['mow', 100], ['mix', 400]].forEach(([k, old]) => { if (Number(out[k].pts) === old) out[k].pts = d[k].pts; });
   }
-  out.ver = 2;
+  // ver 3: Teamnamen passend zum Intro-Video (nur wenn noch die alten Standardnamen stehen)
+  if (!(Number(c.ver) >= 3)) ['Team Rentier', 'Team Schneemann'].forEach((old, t) => { if (out.teams[t].name === old) out.teams[t].name = d.teams[t].name; });
+  out.ver = 3;
   return out;
 }
 const loadContent = () => normalize(LS.get('wgs-content', null));

@@ -41,18 +41,19 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 ## Länge und Punkte (Entscheidung Mithulan, Dez. 2026)
 
 - Show war mit ca. 1,5 h Spielzeit zu lang (Abend 2 h inkl. Essen und Wichteln) und das Brett entschied fast alles. Deshalb: Brett 4 Reihen (`C.rows`, 100–400), Duell 3 Fragen, Mehr/Weniger 6 Fragen; nach dem Brett doppelte Punkte (Duell `C.duellX` = 2, Pantomime/Zeichnen/Mehr-Weniger 200, Wer steckt drin? 800 Start).
-- `C.ver` = 2: `normalize()` stellt ältere gespeicherte Stände um, aber nur Werte, die noch dem alten Standard entsprechen. Bei künftigen Standard-Änderungen `ver` erhöhen und genauso migrieren, sonst sieht der Show-Laptop die neuen Standards nicht.
+- Teams heißen passend zum Intro **Team Afronation** (Team 1, rot) und **Team Pantex** (Team 2, blau).
+- `C.ver` = 3 (2: Länge/Punkte, 3: Teamnamen): `normalize()` stellt ältere gespeicherte Stände um, aber nur Werte, die noch dem alten Standard entsprechen. Bei künftigen Standard-Änderungen `ver` erhöhen und genauso migrieren, sonst sieht der Show-Laptop die neuen Standards nicht.
 
 ## Videos
 
 - `pantomime.mp4` (Kiru als betrunkener Wichtel, 58,6 s, 1080p, 9 MB; aus 4K-Original gekürzt, die letzte Sekunde mit Rücksprung entfernt). Das Video wird so gestartet, dass sein **Ende exakt mit dem Rundenende** zusammenfällt (`pvStart()`): bei kürzeren Runden mittendrin, bei längeren wartet es am ersten Bild. Lautstärke 30 % (Editor: Allgemein → Videos).
-- `intro.mp4` **fehlt noch.** Geplant: Mithulan als realistischer Weihnachtsmann als Nachrichtensprecher („Weihnachtsschau“, bewusst kein echtes Tagesschau-Logo und keine Originalmelodie), Glühwein exen, Dampfwolke, daraus 3D-Schriftzug „Welcome to Christmas Escalation · Swiss Edition 2026“ (alles in Google Flow erstellt). Ausgelöst über „▶ Intro abspielen“ in der Lobby; danach automatisch zum Brett; Leertaste überspringt; fehlt die Datei, geht es nach 2,5 s zum Brett.
+- `intro.mp4` (45 s, 720p, 21 MB, von Mithulan in Google Flow erstellt, Dez. 2026): Schweizer Dorf, Mithulan als Weihnachtsmann, Stadion, Vorstellung Team Pantex und Team Afronation, Logo „Christmas Escalation 2026 · Swiss Edition“. Ausgelöst über „▶ Intro abspielen“ in der Lobby; danach automatisch zum Brett; Leertaste überspringt; fehlt die Datei, geht es nach 2,5 s zum Brett.
 - Große Videos vor dem Commit verkleinern, z. B.:
   `ffmpeg -i in.mp4 -vf scale=1920:1080 -c:v libx264 -preset veryfast -crf 25 -c:a aac -b:a 96k -movflags +faststart out.mp4` (Ziel unter 25 MB).
 
 ## Offen
 
-- [ ] `intro.mp4` einbauen, wenn Mithulan es liefert (ggf. schneiden/komprimieren). **Erst nachdem das Spiel fertig ist, als eigenes Projekt.** Ziel: komplett neues, deutlich besseres Intro, **1–2 Minuten** lang, gleiche Grundidee. Claude kann keine realistischen Szenen erzeugen. Arbeitsteilung: Claude schreibt Drehbuch und Szenen-Prompts für Google Flow, Mithulan erzeugt die Szenen, Claude schneidet zusammen und ergänzt Nachrichten-Grafiken (Bauchbinde „WEIHNACHTSSCHAU“, Laufband, Eilmeldung). Version 1 (30 s, 4K, 128 MB) liegt in iCloud unter `05_Projekte & Gewerbe/Weihnachtsfeier_Swiss_2026/Intro/Intro_V1/`. Ablauf V1: 0–13 s Sprecher am Pult, 13–17 s Glühwein exen, 19–22 s Dampfwolke, 22–24 s Logo baut sich auf, 24–30 s Logo steht (zu lang).
+- [x] `intro.mp4` eingebaut (21.12.2026)
 - [ ] YouTube-Links für die 5 Song-Intros (macht Mithulan im Editor)
 - [ ] Insider-Sprüche (waren für Laufband/Animationen angefragt, noch nicht geliefert)
 - [ ] Fragen von Mithulan durchsehen lassen
