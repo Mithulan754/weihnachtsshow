@@ -108,6 +108,9 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .ztime{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.4vw;color:var(--gold);min-width:9vw;text-align:center}.ztime.low{color:var(--no)}
 .padtv{line-height:0;border-radius:1.2vw;overflow:hidden;border:.4vw solid var(--gold);background:#fff;box-shadow:0 1vw 3vw #00000088}.padtv canvas{display:block;height:68vh;width:auto;max-width:88vw;aspect-ratio:4/3}
 .mowref{font-size:2.8vw;font-weight:900;text-wrap:balance}.mowref b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;color:var(--gold)}
+.wchips{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;max-width:84vw}.wchip{border:.3vw solid var(--tc);border-radius:999px;padding:.7vh 1.6vw;font-size:1.8vw;font-weight:900;background:#00000055;opacity:.55}.wchip.on{background:var(--tc);opacity:1}
+.wwin{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:6vw;line-height:1.1;color:var(--gold);text-wrap:balance;overflow-wrap:anywhere;animation:facepop .7s both}.wwin small{display:block;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:2vw;color:var(--cream);margin-top:1vh}
+.wres{animation:facepop .7s both}.wres .estbox{min-width:30vw}.wres .estbox p{margin:0;font-size:1.7vw;font-weight:800}
 .fin{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}.finbox{border:.3vw solid var(--tc);border-radius:1vw;padding:2vh 2vw;min-width:32vw;display:grid;gap:1vh;background:#00000044}
 .finbox span{font-weight:900;font-size:1.6vw}.finbox b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.5vw}.finbox em{font-style:normal;font-size:1.5vw}.finbox i{font-style:normal;font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-size:2.8vw}.finbox i.ok{color:var(--ok)}.finbox i.no{color:var(--no)}
 .final{display:flex;gap:4vw}.final div{display:grid;border-bottom:.4vw solid var(--tc);padding:1vh 2vw}.final span{font-size:1.6vw;font-weight:800}.final b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:4vw}
@@ -171,6 +174,7 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .pad{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:12px;touch-action:none;box-shadow:0 6px 0 #00000055}
 .dtools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.dtools .pen{width:44px;height:44px;min-height:0;border-radius:50%;padding:0;background:var(--pc);border:3px solid #ffffff66}.dtools .pen.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
 .mow2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:380px}.mow2 button{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:26px;line-height:1.1;padding:22px 8px;background:var(--pine2)}.mow2 button.on{background:var(--gold);color:var(--night)}
+.wpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:380px}.wpick button{font-size:18px;font-weight:900;padding:16px 8px;background:var(--pine2);border:3px solid var(--tc);overflow-wrap:anywhere}.wpick button.on{background:var(--gold);color:var(--night);border-color:var(--gold)}
 .pfoot{text-align:center;padding:10px}.link{background:none;text-decoration:underline;font-weight:600;opacity:.75;font-size:14px;color:inherit}
 .spin{width:40px;height:40px;border:4px solid #ffffff33;border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}
 
@@ -278,6 +282,7 @@ const DEFAULT = {
   panto: { sec: 60, pts: 200, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
   mix: { sec: 30, pts: 800, items: [] },
   zeich: { sec: 90, pts: 200, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
+  wer: { pts: 200, mod: 'Mithulan', items: ['Wer würde eher den Flug verpassen, obwohl alle schon am Gate sind?','Wer würde eher ein Geschenk erst am 24. Dezember kaufen?','Wer würde eher beim Fondue das letzte Stück Brot verteidigen?','Wer würde eher „Bin in 5 Minuten da“ schreiben und noch unter der Dusche stehen?','Wer würde eher nach einem Glas Glühwein Karaoke singen?'] },
   mow: { pts: 200, items: [
     { q: 'Wie viele Menschen leben in der Schweiz?', ref: '8 Millionen', dir: 'mehr', a: 'rund 9 Millionen' },
     { q: 'Wie lang ist der Rhein?', ref: '1500 km', dir: 'weniger', a: 'rund 1230 km' },
@@ -309,6 +314,9 @@ function normalize(c) {
   out.mix.items = (Array.isArray(c.mix?.items) ? c.mix.items : d.mix.items).map(x => ({ a: String(x?.a ?? ''), b: String(x?.b ?? ''), img: String(x?.img ?? ''), ia: String(x?.ia ?? ''), ib: String(x?.ib ?? '') }));
   out.zeich = { ...d.zeich, ...(c.zeich || {}) };
   if (!Array.isArray(out.zeich.terms)) out.zeich.terms = d.zeich.terms;
+  out.wer = { ...d.wer, ...(c.wer || {}) };
+  out.wer.mod = String(out.wer.mod ?? '').trim().slice(0, 20);
+  out.wer.items = (Array.isArray(c.wer?.items) ? c.wer.items : d.wer.items).map(String);
   out.mow = { ...d.mow, ...(c.mow || {}) };
   out.mow.items = (Array.isArray(c.mow?.items) ? c.mow.items : d.mow.items).map(x => ({ q: String(x?.q ?? ''), ref: String(x?.ref ?? ''), dir: x?.dir === 'weniger' ? 'weniger' : 'mehr', a: String(x?.a ?? '') }));
   delete out._bilder;
@@ -357,6 +365,17 @@ function mowCount(S, C) {
     const maj = m > l ? 'mehr' : l > m ? 'weniger' : null;
     return { m, l, n: vs.length, maj, pts: maj ? (maj === it.dir ? pts : 0) : (vs.length ? Math.round(pts / 20) * 10 : 0) }; });
 }
+// Ergebnis „Wer würde eher?“: Punkte dafür, wie einig sich ein Team ist. ids = wer mitzählt (nicht gewählt = nicht einig).
+// Zu dritt ist Einigkeit leichter, deshalb gibt „eine Person wählt anders“ dort nur ein Viertel statt der Hälfte.
+function werCount(S, C, ids) {
+  const v = S.wer.votes, pts = Number(C.wer.pts) || 0, name = c => S.players[c]?.name || (c === 'mod' && C.wer.mod) || '?';
+  const tally = cs => Object.entries(cs.reduce((o, c) => { if (v[c]) o[v[c]] = (o[v[c]] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).map(([c, n]) => ({ name: name(c), n }));
+  const teams = [0, 1].map(t => { const cs = ids.filter(c => S.players[c]?.team === t), n = cs.length, list = tally(cs), top = list[0]?.n || 0;
+    return { n, list, pts: n < 2 ? 0 : top === n ? pts : n > 2 && top === n - 1 ? Math.round(pts / (n === 3 ? 4 : 2)) : 0 }; });
+  const all = tally(ids), max = all[0]?.n || 0;
+  return { teams, win: all.filter(x => x.n === max).map(x => x.name), max, total: all.reduce((a, x) => a + x.n, 0) };
+}
+const WERPOP = [700, 2200];  // ms nach dem Auflösen: erst die Person, dann die Teams
 const mixIds = it => [it.img, it.ia, it.ib].filter(Boolean);  // Mischbild und die zwei Originalfotos
 const FACEPOP = [900, 1900];  // ms nach dem Auflösen, bis Person 1 und 2 aufploppen
 const MIXMIN = .25;  // am Ende ist ein Bild noch ein Viertel wert
@@ -449,7 +468,7 @@ const SND = {
 // ======================= Moderator-Panel (Handy & Laptop) =======================
 const dPts = (C, a) => a.p * (Number(C.duellX) || 1);
 function duellPot(S, C) { const Q = C.duell[S.duell.idx]; if (!Q) return 0; return Q.a.reduce((s, a, k) => s + (S.duell.rev[k] === 'p' ? dPts(C, a) : 0), 0); }
-const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr/Weniger'],['finale','Finale'],['sieger','Sieger']];
+const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger']];
 
 function modPanel(S, C) {
   let h = `<div class="mp-scores">${[0,1].map(t => `<div class="mps" style="--tc:${TEAMC[t]}"><span>${esc(tn(C,t))}</span><b>${S.scores[t]}</b><div class="mpsb"><button data-cmd="${A({c:'score',team:t,d:-100})}">−100</button><button data-cmd="${A({c:'score',team:t,d:100})}">+100</button></div></div>`).join('')}</div>
@@ -529,13 +548,23 @@ const MP = {
     ${z.running ? `<div class="row"><button class="no" data-cmd="${A({c:'xstop'})}">Runde stoppen</button></div>` : ''}
     <p class="note">Der Begriff erscheint auf dem Handy der zeichnenden Person, die Zeichnung live auf dem Fernseher. Erraten in dieser Runde: ${z.round}</p>`;
   },
+  wer: (S, C) => {
+    const w = S.wer, q = C.wer.items[w.idx], n = C.wer.items.length; if (!q) return '<p class="note">Keine Fragen angelegt (im Editor hinzufügen).</p>';
+    const ps = Object.entries(S.players).filter(([c]) => !S.werOn || S.werOn.includes(c)), miss = ps.filter(([c]) => !w.votes[c]).map(([, p]) => p.name);
+    return `<div class="row"><button data-cmd="${A({c:'eq',idx:w.idx-1})}" ${w.idx <= 0 ? 'disabled' : ''}>← Frage</button><span class="mp-k">Frage ${w.idx+1} von ${n}</span><button data-cmd="${A({c:'eq',idx:w.idx+1})}" ${w.idx >= n - 1 ? 'disabled' : ''}>Frage →</button></div>
+    <div class="mp-card"><div class="mp-q">${esc(q)}</div></div>
+    ${w.reveal ? (C.wer.items[w.idx + 1] ? `<div class="row"><button class="b2" data-cmd="${A({c:'eq',idx:w.idx+1})}">Nächste Frage →</button></div>` : '<p class="note">Das war die letzte Frage. Weiter zum Finale!</p>')
+      : w.open ? `<div class="mp-k">${ps.length - miss.length} von ${ps.length} haben gewählt</div>${miss.length ? `<p class="note">Es fehlen noch: ${esc(miss.join(', '))}</p>` : ''}<div class="row"><button class="b1" data-cmd="${A({c:'ereveal'})}" ${miss.length === ps.length ? 'disabled' : ''}>Auflösen &amp; Punkte</button></div>`
+      : `<div class="row"><button class="b2" data-cmd="${A({c:'eopen'})}">Abstimmung starten</button></div>`}
+    <p class="note">Alle wählen geheim eine Person, Absprechen ist verboten. Ganzes Team einig: +${C.wer.pts}. Eine Person wählt anders: die Hälfte, im 3er-Team ein Viertel. Wer nicht wählt, zählt als nicht einig.</p>`;
+  },
   mow: (S, C) => {
     const w = S.mow, it = C.mow.items[w.idx]; if (!it) return '<p class="note">Keine Fragen angelegt (im Editor hinzufügen).</p>';
     const r = mowCount(S, C), n = C.mow.items.length;
     return `<div class="row"><button data-cmd="${A({c:'wq',idx:w.idx-1})}" ${w.idx <= 0 ? 'disabled' : ''}>← Frage</button><span class="mp-k">Frage ${w.idx+1} von ${n}</span><button data-cmd="${A({c:'wq',idx:w.idx+1})}" ${w.idx >= n - 1 ? 'disabled' : ''}>Frage →</button></div>
     <div class="mp-card"><div class="mp-q">${esc(it.q)}</div><div>Mehr oder weniger als <b>${esc(it.ref)}</b>?</div><div class="mp-a">Richtig: <b>${it.dir === 'mehr' ? '↑ Mehr' : '↓ Weniger'}</b> · ${esc(it.a)}</div></div>
     <div class="mp-card">${[0,1].map(t => `<div><b style="color:${TEAMC[t]}">${esc(tn(C,t))}:</b> ↑ ${r[t].m} · ↓ ${r[t].l}${w.reveal ? ` → +${w.res?.[t]?.pts ?? 0}` : ''}</div>`).join('')}</div>
-    ${w.reveal ? (C.mow.items[w.idx + 1] ? `<div class="row"><button class="b2" data-cmd="${A({c:'wq',idx:w.idx+1})}">Nächste Frage →</button></div>` : '<p class="note">Das war die letzte Frage. Weiter zum Finale!</p>')
+    ${w.reveal ? (C.mow.items[w.idx + 1] ? `<div class="row"><button class="b2" data-cmd="${A({c:'wq',idx:w.idx+1})}">Nächste Frage →</button></div>` : '<p class="note">Das war die letzte Frage. Weiter zu „Wer würde eher?“!</p>')
       : `<div class="row">${w.open ? '<span class="mp-k">Abstimmung läuft …</span>' : `<button class="b2" data-cmd="${A({c:'wopen'})}">Abstimmung starten</button>`}<button class="b1" data-cmd="${A({c:'wreveal'})}">Auflösen &amp; Punkte</button></div>`}
     <p class="note">Alle tippen am Handy. Die Mehrheit im Team zählt (+${C.mow.pts}), bei Gleichstand gibt es die Hälfte.</p>`;
   },
@@ -555,7 +584,8 @@ function startTV() {
   const freshDuell = idx => ({ idx, rev: {}, strikes: 0, open: false, buzz: null, awarded: null, won: 0, xflash: 0 });
   const freshMix = idx => ({ idx, run: false, t0: 0, el: 0, buzz: null, locked: [], found: [null, null], mark: [false, false], reveal: false, last: null });
   const freshMow = idx => ({ idx, open: false, votes: {}, reveal: false, res: null });
-  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {}, zeich: { team: 0, drawer: null, running: false, endsAt: 0, ti: 0, ep: 0, round: 0, done: [] }, mow: freshMow(0),
+  const freshWer = idx => ({ idx, open: false, votes: {}, reveal: false, res: null, rt: 0 });
+  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {}, zeich: { team: 0, drawer: null, running: false, endsAt: 0, ti: 0, ep: 0, round: 0, done: [] }, mow: freshMow(0), wer: freshWer(0),
     panto: { team: 0, running: false, endsAt: 0, ti: 0, round: 0 },
     finale: { phase: 'intro', bets: {}, answers: {}, judged: {} }, flash: null });
   let S = LS.get('wgs-state', null) || freshState();
@@ -567,6 +597,7 @@ function startTV() {
   const teamName = t => tn(C, t);
   const clueOf = k => C.jeopardy[k.ci].clues[k.i];
   const online = () => new Set([...conns.values()].filter(r => r.role === 'spieler').map(r => r.cid));
+  const werIds = () => { const on = online(); return Object.keys(S.players).filter(c => on.has(c) || S.wer.votes[c]); };
 
   // ---- YouTube ----
   let YTP = null, ytReady = false, ytWant = null;
@@ -640,6 +671,9 @@ function startTV() {
     if (sc === 'mow') { const w = S.mow, it = C.mow.items[w.idx];
       if (it && w.open && !w.reveal) { v.kind = 'mow'; v.q = it.q; v.ref = it.ref; v.mine = w.votes[cid] ?? null; }
       else v.msg = w.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich: Mehr oder weniger?'; }
+    if (sc === 'wer') { const w = S.wer, q = C.wer.items[w.idx];
+      if (q && w.open && !w.reveal) { v.kind = 'wer'; v.q = q; v.mine = w.votes[cid] ?? null; const got = new Set(Object.values(w.votes)); v.list = Object.entries(S.players).filter(([id]) => S.werOn.includes(id) || got.has(id)).map(([id, x]) => ({ id, name: x.name, team: x.team })).sort((a, b) => a.team - b.team); if (C.wer.mod) v.list.push({ id: 'mod', name: C.wer.mod, team: null }); }
+      else v.msg = w.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich: Wer würde eher?'; }
     if (sc === 'finale') { const f = S.finale;
       if (f.phase === 'bet') { v.kind = 'bet'; v.max = Math.max(0, S.scores[p.team]); v.mine = f.bets[p.team] ?? null; v.prompt = `Euer Einsatz (0 bis ${v.max})`; }
       else if (f.phase === 'q') { v.kind = 'text'; v.prompt = 'Eure Antwort (eine pro Team)'; v.mine = f.answers[p.team] ?? null; }
@@ -653,7 +687,7 @@ function startTV() {
     if (rec.role === 'mod' && rec.ok) rec.conn.send({ t: 'mod', S, C, code: CODE, endsIn: S.panto.running ? S.panto.endsAt - Date.now() : S.zeich.running ? S.zeich.endsAt - Date.now() : 0 });
     else if (rec.role === 'spieler') rec.conn.send({ t: 'view', v: playerView(rec.cid) });
   }
-  function sync() { LS.set('wgs-state', S); render(); for (const rec of conns.values()) sendTo(rec); }
+  function sync() { S.werOn = werIds(); LS.set('wgs-state', S); render(); for (const rec of conns.values()) sendTo(rec); }
 
   // ---- Spiellogik ----
   function buzz(p) {
@@ -669,6 +703,7 @@ function startTV() {
     if (m.t === 'num' && S.screen === 'clue' && S.clue?.open && !S.clue.reveal) { const v = Number(String(m.v).replace(',', '.')); if (!isFinite(v)) return; S.clue.est[p.team] = { v, by: p.name }; return sync(); }
     if ((m.t === 'dpts' || m.t === 'dundo' || m.t === 'dclr' || m.t === 'dall') && S.screen === 'zeich' && S.zeich.running && cid === S.zeich.drawer && m.ti === S.zeich.ep) return drawAdd(m);
     if (m.t === 'mow' && S.screen === 'mow' && S.mow.open && !S.mow.reveal && (m.v === 'mehr' || m.v === 'weniger')) { S.mow.votes[cid] = m.v; return sync(); }
+    if (m.t === 'wer' && S.screen === 'wer' && S.wer.open && !S.wer.reveal && (Object.hasOwn(S.players, m.v) || m.v === 'mod' && C.wer.mod)) { S.wer.votes[cid] = m.v; return sync(); }
     if (m.t === 'bet' && S.screen === 'finale' && S.finale.phase === 'bet') { const max = Math.max(0, S.scores[p.team]); const v = Math.round(Number(String(m.v).replace(',', '.'))); if (!isFinite(v)) return; S.finale.bets[p.team] = Math.max(0, Math.min(max, v)); return sync(); }
     if (m.t === 'text' && S.screen === 'finale' && S.finale.phase === 'q') { S.finale.answers[p.team] = String(m.v || '').slice(0, 80); return sync(); }
   }
@@ -717,6 +752,10 @@ function startTV() {
       case 'xgot': if (!S.zeich.running) return; S.scores[S.zeich.team] += Number(C.zeich.pts) || 0; S.zeich.round++; S.zeich.ti++; S.zeich.ep = Date.now(); SND.right(); break;
       case 'xskip': S.zeich.ti++; S.zeich.ep = Date.now(); break;
       case 'xstop': S.zeich.running = false; break;
+      case 'eq': if (!C.wer.items[m.idx]) return; S.wer = freshWer(m.idx); break;
+      case 'eopen': if (S.wer.reveal) return; S.wer.open = true; break;
+      case 'ereveal': { const w = S.wer; if (w.reveal || !w.open || !Object.keys(w.votes).length) return; w.open = false; w.reveal = true; w.rt = Date.now(); w.res = werCount(S, C, werIds()); w.res.teams.forEach((r, t) => S.scores[t] += r.pts);
+        const later = (f, ms) => setTimeout(() => { if (S.wer === w && S.screen === 'wer') f(); }, ms); later(SND.plop, WERPOP[0]); later(w.res.teams.some(r => r.pts) ? SND.right : SND.wrong, WERPOP[1]); break; }
       case 'wq': if (!C.mow.items[m.idx]) return; S.mow = freshMow(m.idx); break;
       case 'wopen': if (S.mow.reveal) return; S.mow.open = true; break;
       case 'wreveal': { const w = S.mow; if (w.reveal || !C.mow.items[w.idx]) return; w.open = false; w.reveal = true; w.res = mowCount(S, C); w.res.forEach((r, t) => S.scores[t] += r.pts); w.res.some(r => r.pts) ? SND.right() : SND.wrong(); break; }
@@ -742,7 +781,7 @@ function startTV() {
   function onConn(conn) {
     const rec = { conn, cid: null, role: null, ok: false }; conns.set(conn.id, rec);
     conn.onData(m => { try { onMsg(rec, m); } catch (e) { console.error(e); } });
-    conn.onClose(() => { conns.delete(conn.id); render(); });
+    conn.onClose(() => { conns.delete(conn.id); S.screen === 'wer' ? sync() : render(); });
   }
 
   // ---- Darstellung ----
@@ -820,6 +859,16 @@ function startTV() {
         ${w.reveal ? `<div class="answer">${it.dir === 'mehr' ? '↑ Mehr' : '↓ Weniger'}: ${esc(it.a)}</div>` : ''}
         ${w.open || w.reveal ? boxes : ''}${w.open && !w.reveal ? '<div class="hint pulse">Tippt am Handy: mehr oder weniger?</div>' : ''}</section>`;
     },
+    wer: () => {
+      const w = S.wer, q = C.wer.items[w.idx]; if (!q) return '<section class="center"><h2>Keine Fragen angelegt</h2></section>';
+      let h = '';
+      if (w.reveal && w.res) { const r = w.res;
+        h = `<div class="wwin" data-pop="${WERPOP[0]}">${r.win.map(esc).join(' &amp; ')}<small>${r.win.length > 1 ? `Gleichstand mit je ${r.max} von ${r.total} Stimmen` : `${r.max} von ${r.total} Stimmen`}</small></div>
+        <div class="est wres" data-pop="${WERPOP[1]}">${r.teams.map((x, t) => `<div class="estbox" style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><p>${x.list.map(y => esc(y.name) + ' ' + y.n + '×').join(' · ') || 'keine Stimmen'}</p><em>${x.pts ? '+' + x.pts : '±0'}</em></div>`).join('')}</div>`; }
+      else if (w.open) h = `<div class="wchips">${werIds().map(c => `<span class="wchip ${w.votes[c] ? 'on' : ''}" style="--tc:${TEAMC[S.players[c].team]}">${w.votes[c] ? '✓ ' : ''}${esc(S.players[c].name)}</span>`).join('')}</div><div class="hint pulse">Wählt geheim am Handy. Nicht absprechen!</div>`;
+      else h = '<div class="sub">Wählt gleich eine Person aus der ganzen Runde. Je einiger euer Team ist, desto mehr Punkte.</div>';
+      return `<section class="clue"><div class="clue-head">Wer würde eher? · Frage ${w.idx + 1} von ${C.wer.items.length}</div><div class="q">${esc(q)}</div>${h}</section>`;
+    },
     finale: () => {
       const f = S.finale, head = `<div class="clue-head">Finale · ${esc(C.finale.cat)}</div>`;
       const marks = (obj, done) => `<div class="est">${[0,1].map(t => `<div class="estbox" style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${obj[t] != null ? done : '…'}</b></div>`).join('')}</div>`;
@@ -847,6 +896,7 @@ function startTV() {
   }
   // Startzeit der Animation hängt am Auflösen, damit sie bei einem Neuaufbau der Seite nicht nochmal läuft
   const timeFaces = () => document.querySelectorAll('.face').forEach(el => { el.style.animationDelay = (S.mix.rt || 0) + FACEPOP[el.dataset.k] - Date.now() + 'ms'; });
+  const timeWer = () => document.querySelectorAll('[data-pop]').forEach(el => { el.style.animationDelay = (S.wer.rt || 0) + Number(el.dataset.pop) - Date.now() + 'ms'; });
   function drawMix() {
     const cv = document.getElementById('mixc'), it = C.mix.items[S.mix.idx], im = it && PICS[it.img]; if (!cv || !(im instanceof Image)) return;
     const x = S.mix, ms = x.run ? Date.now() - x.t0 : x.el, p = x.reveal ? 1 : Math.min(1, ms / ((Number(C.mix.sec) || 30) * 1000));
@@ -896,7 +946,7 @@ function startTV() {
     const scroll = document.querySelector('.dbody')?.scrollTop || 0;
     $('#app').innerHTML = html;
     const db = document.querySelector('.dbody'); if (db) db.scrollTop = scroll;
-    mixCv = null; drawMix(); timeFaces(); drawTV();
+    mixCv = null; drawMix(); timeFaces(); timeWer(); drawTV();
     if (window.QRCode) {
       const q1 = $('#qr1'), q2 = $('#qr2');
       if (q1) new QRCode(q1, { text: urlFor('spieler'), width: 300, height: 300, colorDark: '#0b2a20', colorLight: '#fff7e8', correctLevel: QRCode.CorrectLevel.M });
@@ -979,6 +1029,9 @@ function startPlayer() {
       else if (v.kind === 'mow') body = `<p class="pmsg">${esc(v.q)}</p><p class="pmsg">Mehr oder weniger als <b>${esc(v.ref)}</b>?</p>
           <div class="mow2"><button class="${v.mine === 'mehr' ? 'on' : ''}" data-act="mow" data-v="mehr">↑<br>Mehr</button><button class="${v.mine === 'weniger' ? 'on' : ''}" data-act="mow" data-v="weniger">↓<br>Weniger</button></div>
           <p class="note">${v.mine ? 'Getippt. Du kannst noch ändern.' : 'Jede Stimme zählt, die Mehrheit im Team entscheidet.'}</p>`;
+      else if (v.kind === 'wer') body = `<p class="pmsg">${esc(v.q)}</p>
+          <div class="wpick">${v.list.map(x => `<button class="${v.mine === x.id ? 'on' : ''}" style="--tc:${TEAMC[x.team] || 'var(--gold)'}" data-act="wer" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
+          <p class="note">${v.mine ? 'Gewählt. Du kannst noch ändern.' : 'Wähle eine Person, auch dich selbst. Nicht absprechen!'}</p>`;
       else body = `<div class="pwait">${esc(v.msg)}</div>`;
       h = `<div class="pl"><header class="ph" style="--tc:${tc}"><div><small>${esc(v.me.name)} spielt für</small><b>${esc(v.teams[v.me.team])}</b></div><div class="psc">${v.scores[0]} : ${v.scores[1]}</div></header>
         <main class="pmain">${body}</main><footer class="pfoot"><button class="link" data-act="chg">Name oder Team ändern</button></footer></div>`;
@@ -1018,6 +1071,7 @@ function startPlayer() {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'chg') { editing = true; render(); }
+    if (b.dataset.act === 'wer') { net.send({ t: 'wer', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'mow') { net.send({ t: 'mow', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'pen') { PAD.pen = Number(b.dataset.v) || 0; render(); }
     if (b.dataset.act === 'undo') { flushPad(); const st = PAD.strokes.pop(); if (st) { net.send({ t: 'dundo', ti: PAD.ti, id: st.id }); markPad(); const cv = padCv(); if (cv) paintStrokes(cv, PAD.strokes); } }
@@ -1076,7 +1130,7 @@ function startEditor() {
     return h + '</div>';
   }
   function render() {
-    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr oder weniger'],['fin','Finale']];
+    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr oder weniger'],['wer','Wer würde eher?'],['fin','Finale']];
     let b = '';
     if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Reihen auf dem Brett (1–5, z. B. 4 = 100 bis 400)', 'rows', C.rows, 'number', 'min="1" max="5" data-rerender="1"')}</div></div>
       <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
@@ -1102,6 +1156,9 @@ function startEditor() {
     if (TAB === 'zeich') b = `<div class="box"><p class="note">Eine Person zeichnet den Begriff mit dem Finger auf dem Handy, die Zeichnung erscheint live auf dem Fernseher, das eigene Team rät.</p>
       <div class="grid2">${fld('Sekunden pro Runde', 'zeich.sec', C.zeich.sec, 'number')}${fld('Punkte pro erratenem Begriff', 'zeich.pts', C.zeich.pts, 'number')}</div>
       <label class="fld">Begriffe, einer pro Zeile (gut malbar!)<textarea data-p="zeich.terms" data-kind="lines" style="min-height:320px">${esc(C.zeich.terms.join('\n'))}</textarea></label></div>`;
+    if (TAB === 'wer') b = `<div class="box"><p class="note">Alle wählen am Handy geheim eine Person aus beiden Teams oder den Moderator. Punkte gibt es dafür, wie einig sich das eigene Team ist: alle gleich = volle Punkte, eine Person anders = die Hälfte (im 3er-Team ein Viertel).</p>
+      <div class="grid2">${fld('Punkte, wenn das ganze Team einig ist', 'wer.pts', C.wer.pts, 'number')}${fld('Moderator steht auch zur Wahl (leer = nicht)', 'wer.mod', C.wer.mod, 'text', 'maxlength="20"')}</div>
+      <label class="fld">Fragen, eine pro Zeile<textarea data-p="wer.items" data-kind="lines" style="min-height:260px">${esc(C.wer.items.join('\n'))}</textarea></label></div>`;
     if (TAB === 'mow') b = `<div class="box"><p class="note">Alle tippen am Handy „mehr“ oder „weniger“. Die Mehrheit im Team zählt, bei Gleichstand gibt es die Hälfte.</p>
       <div class="grid2">${fld('Punkte pro Frage', 'mow.pts', C.mow.pts, 'number')}</div></div>`
       + C.mow.items.map((it, k) => `<div class="box"><h3>Frage ${k + 1}</h3>${fld('Frage', `mow.items.${k}.q`, it.q)}
@@ -1163,7 +1220,7 @@ function startEditor() {
 // ======================= Startseite =======================
 function startHome() {
   $('#app').innerHTML = `<div class="wrap start"><h1>Die große<br>Weihnachts-Gameshow</h1>
-    <p class="sub" style="font-size:18px;max-width:60ch">Jeopardy-Brett, Pantomime, Familien-Duell, „Wer steckt drin?“, Handy-Zeichnen, „Mehr oder weniger?“ und ein Finale mit Einsatz. Gebuzzert wird mit dem Handy.</p>
+    <p class="sub" style="font-size:18px;max-width:60ch">Jeopardy-Brett, Pantomime, Familien-Duell, „Wer steckt drin?“, Handy-Zeichnen, „Mehr oder weniger?“, „Wer würde eher?“ und ein Finale mit Einsatz. Gebuzzert wird mit dem Handy.</p>
     <div class="cards">
       <a class="card" href="?rolle=tv"><b>Show starten</b><span>Auf dem Laptop am Fernseher öffnen. Zeigt Brett, Punkte und die QR-Codes für die Handys.</span></a>
       <a class="card" href="?rolle=editor"><b>Fragen bearbeiten</b><span>Kategorien, Fragen, Song-Links, Duell-Antworten, Pantomime-Begriffe, Teamnamen und PIN.</span></a>
