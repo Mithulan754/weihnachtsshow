@@ -111,6 +111,11 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .wchips{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;max-width:84vw}.wchip{border:.3vw solid var(--tc);border-radius:999px;padding:.7vh 1.6vw;font-size:1.8vw;font-weight:900;background:#00000055;opacity:.55}.wchip.on{background:var(--tc);opacity:1}
 .wwin{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:6vw;line-height:1.1;color:var(--gold);text-wrap:balance;overflow-wrap:anywhere;animation:facepop .7s both}.wwin small{display:block;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:2vw;color:var(--cream);margin-top:1vh}
 .wres{animation:facepop .7s both}.wres .estbox{min-width:30vw}.wres .estbox p{margin:0;font-size:1.7vw;font-weight:800}
+.awt{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:5vw;line-height:1.05;color:var(--gold);text-wrap:balance}.awd{font-size:2.4vw;font-weight:800;text-wrap:balance;max-width:80vw}
+.aww{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:8vw;line-height:1.05;color:var(--cream);text-shadow:0 0 3vw #f4c64e88;text-wrap:balance;overflow-wrap:anywhere;animation:facepop .8s both}.aww small{display:block;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:2vw;text-shadow:none;margin-top:1vh}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.confetti i{position:absolute;top:-4vh;width:1vw;height:1.8vw;border-radius:.2vw;animation:fall var(--t) linear calc(var(--cd,0ms) + var(--o)) both}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(var(--r));opacity:.9}}
+.awsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(24vw,1fr));gap:1.4vw;width:min(94vw,1700px)}.awsum div{background:#00000055;border:.25vw solid #f4c64e66;border-radius:1vw;padding:1.4vh 1.4vw;display:grid;gap:.4vh}.awsum span{font-size:1.4vw;font-weight:900;color:var(--gold)}.awsum b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.4vw;overflow-wrap:anywhere}
 .fin{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}.finbox{border:.3vw solid var(--tc);border-radius:1vw;padding:2vh 2vw;min-width:32vw;display:grid;gap:1vh;background:#00000044}
 .finbox span{font-weight:900;font-size:1.6vw}.finbox b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.5vw}.finbox em{font-style:normal;font-size:1.5vw}.finbox i{font-style:normal;font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-size:2.8vw}.finbox i.ok{color:var(--ok)}.finbox i.no{color:var(--no)}
 .final{display:flex;gap:4vw}.final div{display:grid;border-bottom:.4vw solid var(--tc);padding:1vh 2vw}.final span{font-size:1.6vw;font-weight:800}.final b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:4vw}
@@ -282,6 +287,16 @@ const DEFAULT = {
   panto: { sec: 60, pts: 200, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
   mix: { sec: 30, pts: 800, items: [] },
   zeich: { sec: 90, pts: 200, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
+  awards: [
+    { t: 'VAR Award', d: 'Hat jede Entscheidung des Moderators angezweifelt', fix: '', cnt: false },
+    { t: 'Oscar Award', d: 'Dramatischste Reaktion auf eine Niederlage', fix: '', cnt: true },
+    { t: 'Comedy Award', d: 'Lustigste Antwort des Abends', fix: '', cnt: true },
+    { t: 'Biggest Fraud', d: 'Größte Klappe, wenigste Leistung', fix: '', cnt: false },
+    { t: 'Google Award', d: 'Größtes Allgemeinwissen', fix: '', cnt: true },
+    { t: 'The Carry Award', d: 'Hat sein gesamtes Team getragen', fix: '', cnt: true },
+    { t: 'Fairplay Award', d: 'Fairster Spieler', fix: '', cnt: true },
+    { t: 'LVP – Least Valuable Player', d: 'Spieler mit dem größten Ausbaupotenzial 😂', fix: '', cnt: false },
+    { t: 'MVP – Most Valuable Player', d: 'Bester Spieler des Abends', fix: '', cnt: true }],
   wer: { pts: 200, mod: 'Mithulan', items: ['Wer würde eher den Flug verpassen, obwohl alle schon am Gate sind?','Wer würde eher ein Geschenk erst am 24. Dezember kaufen?','Wer würde eher beim Fondue das letzte Stück Brot verteidigen?','Wer würde eher „Bin in 5 Minuten da“ schreiben und noch unter der Dusche stehen?','Wer würde eher nach einem Glas Glühwein Karaoke singen?'] },
   mow: { pts: 200, items: [
     { q: 'Wie viele Menschen leben in der Schweiz?', ref: '8 Millionen', dir: 'mehr', a: 'rund 9 Millionen' },
@@ -314,6 +329,7 @@ function normalize(c) {
   out.mix.items = (Array.isArray(c.mix?.items) ? c.mix.items : d.mix.items).map(x => ({ a: String(x?.a ?? ''), b: String(x?.b ?? ''), img: String(x?.img ?? ''), ia: String(x?.ia ?? ''), ib: String(x?.ib ?? '') }));
   out.zeich = { ...d.zeich, ...(c.zeich || {}) };
   if (!Array.isArray(out.zeich.terms)) out.zeich.terms = d.zeich.terms;
+  out.awards = (Array.isArray(c.awards) ? c.awards : d.awards).map(x => ({ t: String(x?.t ?? ''), d: String(x?.d ?? ''), fix: String(x?.fix ?? '').trim(), cnt: !!x?.cnt }));
   out.wer = { ...d.wer, ...(c.wer || {}) };
   out.wer.mod = String(out.wer.mod ?? '').trim().slice(0, 20);
   out.wer.items = (Array.isArray(c.wer?.items) ? c.wer.items : d.wer.items).map(String);
@@ -375,7 +391,8 @@ function werCount(S, C, ids) {
   const all = tally(ids), max = all[0]?.n || 0;
   return { teams, win: all.filter(x => x.n === max).map(x => x.name), max, total: all.reduce((a, x) => a + x.n, 0) };
 }
-const WERPOP = [700, 2200];  // ms nach dem Auflösen: erst die Person, dann die Teams
+const WERPOP = [700, 2200];
+const AWPOP = 1800;  // ms Trommelwirbel, bevor der Award-Gewinner aufploppt  // ms nach dem Auflösen: erst die Person, dann die Teams
 const mixIds = it => [it.img, it.ia, it.ib].filter(Boolean);  // Mischbild und die zwei Originalfotos
 const FACEPOP = [900, 1900];  // ms nach dem Auflösen, bis Person 1 und 2 aufploppen
 const MIXMIN = .25;  // am Ende ist ein Bild noch ein Viertel wert
@@ -461,6 +478,8 @@ const SND = {
   buzz: t => { tone(t ? 660 : 440, .4, 'sawtooth', .16); tone(t ? 880 : 554, .4, 'square', .07, .04); },
   right: () => { tone(784, .15, 'triangle', .25); tone(1047, .35, 'triangle', .25, .14); },
   wrong: () => { tone(140, .55, 'sawtooth', .22); },
+  drum: () => { for (let i = 0; i < 22; i++) tone(90 + (i % 2) * 12, .07, 'triangle', .12 + i * .008, i * .075); },
+  fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i < 3 ? .14 : .5, 'triangle', .22, i * .13)); },
   plop: () => { tone(330, .09, 'sine', .3); tone(720, .16, 'sine', .3, .07); },
   end: () => { [523, 392, 262].forEach((f, i) => tone(f, .35, 'triangle', .25, i * .22)); }
 };
@@ -468,7 +487,7 @@ const SND = {
 // ======================= Moderator-Panel (Handy & Laptop) =======================
 const dPts = (C, a) => a.p * (Number(C.duellX) || 1);
 function duellPot(S, C) { const Q = C.duell[S.duell.idx]; if (!Q) return 0; return Q.a.reduce((s, a, k) => s + (S.duell.rev[k] === 'p' ? dPts(C, a) : 0), 0); }
-const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger']];
+const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger'],['aw','Awards']];
 
 function modPanel(S, C) {
   let h = `<div class="mp-scores">${[0,1].map(t => `<div class="mps" style="--tc:${TEAMC[t]}"><span>${esc(tn(C,t))}</span><b>${S.scores[t]}</b><div class="mpsb"><button data-cmd="${A({c:'score',team:t,d:-100})}">−100</button><button data-cmd="${A({c:'score',team:t,d:100})}">+100</button></div></div>`).join('')}</div>
@@ -575,7 +594,21 @@ const MP = {
     ${[0,1].map(t => `<div class="mp-fin" style="--tc:${TEAMC[t]}"><div><b>${esc(tn(C,t))}</b> · Punkte ${S.scores[t]} · Einsatz: ${f.bets[t] ?? '–'}</div><div>Antwort: ${esc(f.answers[t] ?? '–')}</div>${f.phase === 'reveal' ? (f.judged[t] == null ? `<div class="row"><button class="ok" data-cmd="${A({c:'fjudge',team:t,ok:true})}">✓ Richtig</button><button class="no" data-cmd="${A({c:'fjudge',team:t,ok:false})}">✕ Falsch</button></div>` : `<div class="note">→ ${f.judged[t] ? 'richtig' : 'falsch'} gewertet</div>`) : ''}</div>`).join('')}
     ${f.phase === 'reveal' ? `<div class="row"><button class="b2" data-cmd="${A({c:'go',screen:'sieger'})}">Sieger zeigen 🏆</button></div>` : ''}`;
   },
-  sieger: () => `<p class="note">Der Fernseher zeigt das Siegerteam. Frohe Weihnachten!</p>`
+  sieger: () => `<p class="note">Der Fernseher zeigt das Siegerteam.</p><div class="row"><button class="b2" data-cmd="${A({c:'go',screen:'aw'})}">Weiter zu den Awards 🏅</button></div>`,
+  aw: (S, C) => {
+    const a = S.aw, n = C.awards.length, it = C.awards[a.idx]; if (!it) return '<p class="note">Keine Awards angelegt (im Editor unter „Awards“).</p>';
+    let h = `<div class="row"><button data-cmd="${A({c:'aq',idx:a.idx-1})}" ${a.idx <= 0 ? 'disabled' : ''}>← Award</button><span class="mp-k">Award ${a.idx+1} von ${n}</span><button data-cmd="${A({c:'aq',idx:a.idx+1})}" ${a.idx >= n - 1 ? 'disabled' : ''}>Award →</button></div>
+    <div class="mp-card"><div class="mp-q">${esc(it.t)}</div><div>${esc(it.d)}</div>${it.fix ? `<div class="mp-a">Fester Gewinner: <b>${esc(it.fix)}</b></div>` : ''}</div>`;
+    if (a.sum) return h + `<p class="note">Der Fernseher zeigt alle Gewinner. Frohe Weihnachten!</p><div class="row"><button data-cmd="${A({c:'aq',idx:a.idx})}">Zurück zum Award</button></div>`;
+    const last = !C.awards[a.idx + 1], next = last ? `<button class="b2" data-cmd="${A({c:'asum'})}">Alle Gewinner zeigen 🏆</button>` : `<button class="b2" data-cmd="${A({c:'aq',idx:a.idx+1})}">Nächster Award →</button>`;
+    if (a.win) return h + `<div class="mp-k">Gewinner: ${esc(a.win)}</div><div class="row">${next}</div>`;
+    if (a.tie) return h + `<div class="mp-k">Gleichstand! Du entscheidest:</div><div class="row">${a.tie.map(x => `<button class="b1" data-cmd="${A({c:'apick',name:x})}">${esc(x)}</button>`).join('')}</div>`;
+    if (it.fix) return h + `<div class="row"><button class="b2" data-cmd="${A({c:'areveal'})}">Gewinner enthüllen 🥁</button></div>`;
+    if (!a.open) return h + `<div class="row"><button class="b2" data-cmd="${A({c:'aopen'})}">Abstimmung starten</button></div>`;
+    const ps = Object.entries(S.players).filter(([c]) => !S.werOn || S.werOn.includes(c)), miss = ps.filter(([c]) => !a.votes[c]).map(([, p]) => p.name);
+    return h + `<div class="mp-k">${ps.length - miss.length} von ${ps.length} haben gewählt</div>${miss.length ? `<p class="note">Es fehlen noch: ${esc(miss.join(', '))}</p>` : ''}
+      <div class="row"><button class="b1" data-cmd="${A({c:'areveal'})}" ${Object.keys(a.votes).length ? '' : 'disabled'}>Gewinner zeigen 🥁</button></div>`;
+  }
 };
 
 // ======================= Fernseher (Host) =======================
@@ -584,8 +617,9 @@ function startTV() {
   const freshDuell = idx => ({ idx, rev: {}, strikes: 0, open: false, buzz: null, awarded: null, won: 0, xflash: 0 });
   const freshMix = idx => ({ idx, run: false, t0: 0, el: 0, buzz: null, locked: [], found: [null, null], mark: [false, false], reveal: false, last: null });
   const freshMow = idx => ({ idx, open: false, votes: {}, reveal: false, res: null });
+  const freshAw = idx => ({ idx, open: false, votes: {}, tie: null, win: null, max: 0, total: 0, rt: 0, sum: false });
   const freshWer = idx => ({ idx, open: false, votes: {}, reveal: false, res: null, rt: 0 });
-  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {}, zeich: { team: 0, drawer: null, running: false, endsAt: 0, ti: 0, ep: 0, round: 0, done: [] }, mow: freshMow(0), wer: freshWer(0),
+  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {}, zeich: { team: 0, drawer: null, running: false, endsAt: 0, ti: 0, ep: 0, round: 0, done: [] }, mow: freshMow(0), wer: freshWer(0), aw: freshAw(0), awDone: {},
     panto: { team: 0, running: false, endsAt: 0, ti: 0, round: 0 },
     finale: { phase: 'intro', bets: {}, answers: {}, judged: {} }, flash: null });
   let S = LS.get('wgs-state', null) || freshState();
@@ -674,13 +708,17 @@ function startTV() {
     if (sc === 'wer') { const w = S.wer, q = C.wer.items[w.idx];
       if (q && w.open && !w.reveal) { v.kind = 'wer'; v.q = q; v.mine = w.votes[cid] ?? null; const got = new Set(Object.values(w.votes)); v.list = Object.entries(S.players).filter(([id]) => S.werOn.includes(id) || got.has(id)).map(([id, x]) => ({ id, name: x.name, team: x.team })).sort((a, b) => a.team - b.team); if (C.wer.mod) v.list.push({ id: 'mod', name: C.wer.mod, team: null }); }
       else v.msg = w.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich: Wer würde eher?'; }
+    if (sc === 'aw') { const a = S.aw, it = C.awards[a.idx];
+      if (it && a.open && !a.win && !a.tie && !it.fix) { const got = new Set(Object.values(a.votes)); v.kind = 'wer'; v.act = 'aw'; v.q = it.t; v.sub = it.d; v.mine = a.votes[cid] ?? null; v.note = 'Geheim wählen. Dich selbst kannst du nicht wählen.';
+        v.list = Object.entries(S.players).filter(([id]) => id !== cid && (S.werOn.includes(id) || got.has(id))).map(([id, x]) => ({ id, name: x.name, team: x.team })).sort((a, b) => a.team - b.team); }
+      else v.msg = a.win ? 'Applaus! 👏' : '🏅 Die Awards des Abends'; }
     if (sc === 'finale') { const f = S.finale;
       if (f.phase === 'bet') { v.kind = 'bet'; v.max = Math.max(0, S.scores[p.team]); v.mine = f.bets[p.team] ?? null; v.prompt = `Euer Einsatz (0 bis ${v.max})`; }
       else if (f.phase === 'q') { v.kind = 'text'; v.prompt = 'Eure Antwort (eine pro Team)'; v.mine = f.answers[p.team] ?? null; }
       else v.msg = f.phase === 'intro' ? 'Das Finale! Gleich setzt ihr Punkte.' : 'Auflösung auf dem Fernseher!'; }
     if (sc === 'intro') v.msg = 'Film ab! 🎬 Schaut auf den Fernseher';
     if (sc === 'panto') v.msg = S.panto.running ? (p.team === S.panto.team ? 'Raten, raten, raten!' : 'Die anderen sind dran. Psst!') : 'Pantomime';
-    if (sc === 'sieger') v.msg = 'Danke fürs Mitspielen! 🎄';
+    if (sc === 'sieger') v.msg = 'Danke fürs Mitspielen! 🎄 Gleich gibt’s noch Awards.';
     return v;
   }
   function sendTo(rec) {
@@ -704,6 +742,7 @@ function startTV() {
     if ((m.t === 'dpts' || m.t === 'dundo' || m.t === 'dclr' || m.t === 'dall') && S.screen === 'zeich' && S.zeich.running && cid === S.zeich.drawer && m.ti === S.zeich.ep) return drawAdd(m);
     if (m.t === 'mow' && S.screen === 'mow' && S.mow.open && !S.mow.reveal && (m.v === 'mehr' || m.v === 'weniger')) { S.mow.votes[cid] = m.v; return sync(); }
     if (m.t === 'wer' && S.screen === 'wer' && S.wer.open && !S.wer.reveal && (Object.hasOwn(S.players, m.v) || m.v === 'mod' && C.wer.mod)) { S.wer.votes[cid] = m.v; return sync(); }
+    if (m.t === 'aw' && S.screen === 'aw' && S.aw.open && !S.aw.win && !S.aw.tie && m.v !== cid && Object.hasOwn(S.players, m.v)) { S.aw.votes[cid] = m.v; return sync(); }
     if (m.t === 'bet' && S.screen === 'finale' && S.finale.phase === 'bet') { const max = Math.max(0, S.scores[p.team]); const v = Math.round(Number(String(m.v).replace(',', '.'))); if (!isFinite(v)) return; S.finale.bets[p.team] = Math.max(0, Math.min(max, v)); return sync(); }
     if (m.t === 'text' && S.screen === 'finale' && S.finale.phase === 'q') { S.finale.answers[p.team] = String(m.v || '').slice(0, 80); return sync(); }
   }
@@ -754,6 +793,17 @@ function startTV() {
       case 'xgot': if (!S.zeich.running) return; S.scores[S.zeich.team] += Number(C.zeich.pts) || 0; S.zeich.round++; S.zeich.ti++; S.zeich.ep = Date.now(); SND.right(); break;
       case 'xskip': S.zeich.ti++; S.zeich.ep = Date.now(); break;
       case 'xstop': S.zeich.running = false; break;
+      case 'aq': if (!C.awards[m.idx]) return; S.aw = freshAw(m.idx); break;
+      case 'aopen': if (S.aw.win || C.awards[S.aw.idx]?.fix) return; S.aw.open = true; break;
+      case 'areveal': { const a = S.aw, it = C.awards[a.idx]; if (!it || a.win || a.tie) return;
+        if (it.fix) { awWin(it.fix); break; }
+        const n = {}; Object.values(a.votes).forEach(c => { const nm = S.players[c]?.name; if (nm) n[nm] = (n[nm] || 0) + 1; });
+        const max = Math.max(0, ...Object.values(n)), top = Object.keys(n).filter(k => n[k] === max); if (!top.length) return;
+        a.open = false; a.max = max; a.total = Object.values(n).reduce((x, y) => x + y, 0);
+        if (top.length > 1) { a.tie = top; break; }
+        awWin(top[0]); break; }
+      case 'apick': { const a = S.aw; if (!a.tie || !a.tie.includes(m.name)) return; a.tie = null; awWin(m.name); break; }
+      case 'asum': S.aw.sum = true; SND.fanfare(); break;
       case 'eq': if (!C.wer.items[m.idx]) return; S.wer = freshWer(m.idx); break;
       case 'eopen': if (S.wer.reveal) return; S.wer.open = true; break;
       case 'ereveal': { const w = S.wer; if (w.reveal || !w.open || !Object.keys(w.votes).length) return; w.open = false; w.reveal = true; w.rt = Date.now(); w.res = werCount(S, C, werIds()); w.res.teams.forEach((r, t) => S.scores[t] += r.pts);
@@ -880,6 +930,18 @@ function startTV() {
       return `<section class="clue">${head}<div class="q sm">${esc(C.finale.q)}</div><div class="fin">${[0,1].map(t => { const j = f.judged[t], b = Number(f.bets[t]) || 0;
         return `<div class="finbox" style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${esc(f.answers[t] || 'keine Antwort')}</b><em>Einsatz: ${b}</em>${j == null ? '' : j ? `<i class="ok">+${b}</i>` : `<i class="no">−${b}</i>`}</div>`; }).join('')}</div><div class="answer">${esc(C.finale.a)}</div></section>`;
     },
+    aw: () => {
+      const a = S.aw, it = C.awards[a.idx]; if (!it) return '<section class="center"><h2>Keine Awards angelegt</h2></section>';
+      if (a.sum) return `<section class="center"><h1 class="title" style="font-size:5vw">Die Awards des Abends 🏆</h1><div class="awsum">${C.awards.map((x, i) => S.awDone[i] ? `<div><span>${esc(x.t)}</span><b>${esc(S.awDone[i])}</b></div>` : '').join('')}</div></section>`;
+      let h;
+      if (a.win) { const fl = ['#f4c64e', '#e63946', '#3fa0dc', '#3ccf7a', '#fff7e8'];
+        h = `<div class="aww" data-pop="${AWPOP}" data-rt="${a.rt}">${esc(a.win)}${it.cnt && !it.fix ? `<small>${a.max} von ${a.total} Stimmen</small>` : ''}</div>
+          <div class="confetti" data-cpop="${AWPOP}" data-rt="${a.rt}">${[...Array(60)].map((_, i) => `<i style="left:${(i * 37) % 100}%;background:${fl[i % 5]};--t:${2.6 + (i * 7 % 10) / 5}s;--o:${(i * 53) % 1400}ms;--r:${(i % 2 ? 1 : -1) * (300 + i * 23 % 400)}deg"></i>`).join('')}</div>`; }
+      else if (a.tie) h = `<div class="hint pulse">Gleichstand zwischen ${a.tie.map(esc).join(' und ')}! Der Moderator entscheidet …</div>`;
+      else if (a.open) h = `<div class="wchips">${werIds().map(c => `<span class="wchip ${a.votes[c] ? 'on' : ''}" style="--tc:${TEAMC[S.players[c].team]}">${a.votes[c] ? '✓ ' : ''}${esc(S.players[c].name)}</span>`).join('')}</div><div class="hint pulse">Stimmt geheim am Handy ab!</div>`;
+      else h = `<div class="hint pulse">${it.fix ? 'Und der Award geht an …' : 'Gleich wird abgestimmt …'}</div>`;
+      return `<section class="center"><div class="clue-head">🏅 Award ${a.idx + 1} von ${C.awards.length}</div><div class="awt">${esc(it.t)}</div><div class="awd">${esc(it.d)}</div>${h}</section>`;
+    },
     sieger: () => { const [a, b] = S.scores, w = a === b ? -1 : (a > b ? 0 : 1);
       return `<section class="center"><div class="sub">Und gewonnen hat …</div><h1 class="title" style="font-size:8vw;color:${w < 0 ? 'var(--gold)' : TEAMC[w]}">${w < 0 ? 'Unentschieden!' : esc(teamName(w))}</h1>
         <div class="final">${[0,1].map(t => `<div style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${S.scores[t]}</b></div>`).join('')}</div><div class="sub">Frohe Weihnachten! 🎄</div></section>`; }
@@ -892,13 +954,18 @@ function startTV() {
       IMG.get(id).then(b => { if (!b) { PICS[id] = 'missing'; lastHTML = ''; return render(); } const im = new Image(); im.onload = () => { PICS[id] = im; lastHTML = ''; render(); }; im.onerror = () => { PICS[id] = 'missing'; }; im.src = URL.createObjectURL(b); })
         .catch(() => { PICS[id] = 'missing'; }); }
   }
+  function awWin(name) {
+    const a = S.aw; a.win = name; a.rt = Date.now(); a.open = false; S.awDone[a.idx] = name; SND.drum();
+    setTimeout(() => { if (S.aw === a && S.screen === 'aw') SND.fanfare(); }, AWPOP);
+  }
   function mixReveal() {
     const x = S.mix, it = C.mix.items[x.idx]; x.reveal = true; x.rt = Date.now(); S.mixUsed[x.idx] = true;
     [it?.ia, it?.ib].forEach((id, k) => { if (PICS[id] instanceof Image) setTimeout(() => { if (S.mix === x && S.screen === 'mix') SND.plop(); }, FACEPOP[k]); });
   }
   // Startzeit der Animation hängt am Auflösen, damit sie bei einem Neuaufbau der Seite nicht nochmal läuft
   const timeFaces = () => document.querySelectorAll('.face').forEach(el => { el.style.animationDelay = (S.mix.rt || 0) + FACEPOP[el.dataset.k] - Date.now() + 'ms'; });
-  const timeWer = () => document.querySelectorAll('[data-pop]').forEach(el => { el.style.animationDelay = (S.wer.rt || 0) + Number(el.dataset.pop) - Date.now() + 'ms'; });
+  const timeWer = () => { document.querySelectorAll('[data-pop]').forEach(el => { el.style.animationDelay = Number(el.dataset.rt || S.wer.rt || 0) + Number(el.dataset.pop) - Date.now() + 'ms'; });
+    document.querySelectorAll('[data-cpop]').forEach(el => el.style.setProperty('--cd', Number(el.dataset.rt) + Number(el.dataset.cpop) - Date.now() + 'ms')); };
   function drawMix() {
     const cv = document.getElementById('mixc'), it = C.mix.items[S.mix.idx], im = it && PICS[it.img]; if (!cv || !(im instanceof Image)) return;
     const x = S.mix, ms = x.run ? Date.now() - x.t0 : x.el, p = x.reveal ? 1 : Math.min(1, ms / ((Number(C.mix.sec) || 30) * 1000));
@@ -1031,9 +1098,9 @@ function startPlayer() {
       else if (v.kind === 'mow') body = `<p class="pmsg">${esc(v.q)}</p><p class="pmsg">Mehr oder weniger als <b>${esc(v.ref)}</b>?</p>
           <div class="mow2"><button class="${v.mine === 'mehr' ? 'on' : ''}" data-act="mow" data-v="mehr">↑<br>Mehr</button><button class="${v.mine === 'weniger' ? 'on' : ''}" data-act="mow" data-v="weniger">↓<br>Weniger</button></div>
           <p class="note">${v.mine ? 'Getippt. Du kannst noch ändern.' : 'Jede Stimme zählt, die Mehrheit im Team entscheidet.'}</p>`;
-      else if (v.kind === 'wer') body = `<p class="pmsg">${esc(v.q)}</p>
-          <div class="wpick">${v.list.map(x => `<button class="${v.mine === x.id ? 'on' : ''}" style="--tc:${TEAMC[x.team] || 'var(--gold)'}" data-act="wer" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
-          <p class="note">${v.mine ? 'Gewählt. Du kannst noch ändern.' : 'Wähle eine Person, auch dich selbst. Nicht absprechen!'}</p>`;
+      else if (v.kind === 'wer') body = `<p class="pmsg">${esc(v.q)}</p>${v.sub ? `<p class="note">${esc(v.sub)}</p>` : ''}
+          <div class="wpick">${v.list.map(x => `<button class="${v.mine === x.id ? 'on' : ''}" style="--tc:${TEAMC[x.team] || 'var(--gold)'}" data-act="${v.act || 'wer'}" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
+          <p class="note">${v.mine ? 'Gewählt. Du kannst noch ändern.' : esc(v.note || 'Wähle eine Person, auch dich selbst. Nicht absprechen!')}</p>`;
       else body = `<div class="pwait">${esc(v.msg)}</div>`;
       h = `<div class="pl"><header class="ph" style="--tc:${tc}"><div><small>${esc(v.me.name)} spielt für</small><b>${esc(v.teams[v.me.team])}</b></div><div class="psc">${v.scores[0]} : ${v.scores[1]}</div></header>
         <main class="pmain">${body}</main><footer class="pfoot"><button class="link" data-act="chg">Name oder Team ändern</button></footer></div>`;
@@ -1073,6 +1140,7 @@ function startPlayer() {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'chg') { editing = true; render(); }
+    if (b.dataset.act === 'aw') { net.send({ t: 'aw', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'wer') { net.send({ t: 'wer', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'mow') { net.send({ t: 'mow', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'pen') { PAD.pen = Number(b.dataset.v) || 0; render(); }
@@ -1132,7 +1200,7 @@ function startEditor() {
     return h + '</div>';
   }
   function render() {
-    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr oder weniger'],['wer','Wer würde eher?'],['fin','Finale']];
+    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr oder weniger'],['wer','Wer würde eher?'],['fin','Finale'],['aw','Awards']];
     let b = '';
     if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Reihen auf dem Brett (1–5, z. B. 4 = 100 bis 400)', 'rows', C.rows, 'number', 'min="1" max="5" data-rerender="1"')}</div></div>
       <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
@@ -1158,6 +1226,11 @@ function startEditor() {
     if (TAB === 'zeich') b = `<div class="box"><p class="note">Eine Person zeichnet den Begriff mit dem Finger auf dem Handy, die Zeichnung erscheint live auf dem Fernseher, das eigene Team rät.</p>
       <div class="grid2">${fld('Sekunden pro Runde', 'zeich.sec', C.zeich.sec, 'number')}${fld('Punkte pro erratenem Begriff', 'zeich.pts', C.zeich.pts, 'number')}</div>
       <label class="fld">Begriffe, einer pro Zeile (gut malbar!)<textarea data-p="zeich.terms" data-kind="lines" style="min-height:320px">${esc(C.zeich.terms.join('\n'))}</textarea></label></div>`;
+    if (TAB === 'aw') b = `<div class="box"><p class="note">Nach dem Siegerteam werden die Awards einzeln verliehen. Alle stimmen am Handy geheim ab (sich selbst kann man nicht wählen), bei Gleichstand entscheidest du. Mit festem Gewinner gibt es keine Abstimmung. Reihenfolge = Reihenfolge am Abend.</p></div>`
+      + C.awards.map((x, k) => `<div class="box"><h3>Award ${k + 1}</h3><div class="grid2">${fld('Titel', `awards.${k}.t`, x.t)}${fld('Bedeutung', `awards.${k}.d`, x.d)}</div>
+        <div class="grid2">${fld('Fester Gewinner (leer = Abstimmung)', `awards.${k}.fix`, x.fix)}<label class="fld" style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-p="awards.${k}.cnt" ${x.cnt ? 'checked' : ''} style="width:24px;height:24px">Stimmenzahl am Fernseher zeigen</label></div>
+        <div class="row"><button data-act="aup" data-k="${k}" ${k ? '' : 'disabled'}>↑ Nach oben</button><button data-act="adel" data-k="${k}">Award löschen</button></div></div>`).join('')
+      + `<div class="row"><button class="b2" data-act="aadd">+ Award hinzufügen</button></div>`;
     if (TAB === 'wer') b = `<div class="box"><p class="note">Alle wählen am Handy geheim eine Person aus beiden Teams oder den Moderator. Punkte gibt es dafür, wie einig sich das eigene Team ist: alle gleich = volle Punkte, eine Person anders = die Hälfte (im 3er-Team ein Viertel).</p>
       <div class="grid2">${fld('Punkte, wenn das ganze Team einig ist', 'wer.pts', C.wer.pts, 'number')}${fld('Moderator steht auch zur Wahl (leer = nicht)', 'wer.mod', C.wer.mod, 'text', 'maxlength="20"')}</div>
       <label class="fld">Fragen, eine pro Zeile<textarea data-p="wer.items" data-kind="lines" style="min-height:260px">${esc(C.wer.items.join('\n'))}</textarea></label></div>`;
@@ -1178,6 +1251,7 @@ function startEditor() {
   const onEdit = e => {
     const el = e.target; if (!el.dataset || !el.dataset.p) return; let v = el.value;
     if (el.type === 'number') v = v === '' ? 0 : Number(v);
+    if (el.type === 'checkbox') v = el.checked;
     if (el.dataset.kind === 'lines') v = v.split('\n').map(s => s.trim()).filter(Boolean);
     if (el.dataset.kind === 'answers') v = v.split('\n').map(l => { const m = l.split(/[;|]/); return { t: m[0].trim(), p: Number((m[1] || '').trim()) || 0 }; }).filter(a => a.t);
     setPath(C, el.dataset.p, v); save(); if (el.dataset.rerender && e.type === 'change') render();
@@ -1189,6 +1263,9 @@ function startEditor() {
     if (a === 'dadd') { C.duell.push({ q: 'Neue Frage', a: [{ t: 'Antwort 1', p: 40 }, { t: 'Antwort 2', p: 30 }, { t: 'Antwort 3', p: 20 }] }); save(); render(); }
     if (a === 'ddel' && confirm('Diese Duell-Frage löschen?')) { C.duell.splice(Number(b.dataset.k), 1); save(); render(); }
     if (a === 'def' && confirm('Alle Fragen auf meine Vorschläge zurücksetzen? Deine Änderungen gehen verloren.')) { C = normalize(null); save(); render(); }
+    if (a === 'aadd') { C.awards.push({ t: 'Neuer Award', d: '', fix: '', cnt: true }); save(); render(); }
+    if (a === 'adel' && confirm('Diesen Award löschen?')) { C.awards.splice(Number(b.dataset.k), 1); save(); render(); }
+    if (a === 'aup') { const k = Number(b.dataset.k); if (k > 0) { [C.awards[k - 1], C.awards[k]] = [C.awards[k], C.awards[k - 1]]; save(); render(); } }
     if (a === 'wadd') { C.mow.items.push({ q: 'Neue Frage', ref: '', dir: 'mehr', a: '' }); save(); render(); }
     if (a === 'wdel' && confirm('Diese Frage löschen?')) { C.mow.items.splice(Number(b.dataset.k), 1); save(); render(); }
     if (a === 'madd') { C.mix.items.push({ a: '', b: '', img: '', ia: '', ib: '' }); save(); render(); }

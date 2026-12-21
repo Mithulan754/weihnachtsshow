@@ -27,7 +27,7 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 ## Spielablauf und Bildschirme (`S.screen`)
 
-`lobby` → `intro` → `board`/`clue` (Jeopardy, 5 Kategorien × `C.rows`) → `duell` → `panto` → `mix` → `zeich` → `mow` → `wer` → `finale` → `sieger` (Mithulan: damit sind alle Spiele komplett)
+`lobby` → `intro` → `board`/`clue` (Jeopardy, 5 Kategorien × `C.rows`) → `duell` → `panto` → `mix` → `zeich` → `mow` → `wer` → `finale` → `sieger` → `aw` (Awards)
 
 - **Jeopardy:** Kategorien vom Typ `normal`, `emoji`, `schaetzen` (beide Teams tippen eine Zahl, das nähere gewinnt automatisch), `song` (YouTube-Link mit Start/Dauer; Links müssen noch eingetragen werden).
 - **Familien-Duell:** „typische“ Antworten mit geschätzten Punkten (keine echte Umfrage, so gewollt).
@@ -37,6 +37,7 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 - **Mehr oder weniger?** (`mow`): Frage + Vergleichswert + richtige Richtung + Auflösungstext. Alle Spieler tippen am Handy, pro Team zählt die Mehrheit (`mowCount`), Gleichstand gibt halbe Punkte. Fakten in `DEFAULT.mow` vor dem Abend prüfen lassen.
 - **Wer würde eher?** (`wer`): 5 Fragen (`C.wer.items`, einfache Textliste). Alle wählen am Handy geheim eine Person aus **beiden** Teams (auch sich selbst) oder den Moderator (`C.wer.mod`, Standard „Mithulan“, leer = nicht wählbar; ID `mod`). Mithulan stimmt selbst nicht mit ab. Punkte für Einigkeit im eigenen Team (`werCount`): alle gleich 200, eine Person anders 100, im 3er-Team nur 50 (Ausgleich, weil Einigkeit zu dritt leichter ist). Es zählen alle verbundenen Spieler (`werIds()`); wer nicht wählt, gilt als nicht einig. Der Fernseher zeigt nur, wer schon gewählt hat, und nach dem Auflösen die Stimmen pro Team, nie wer wen gewählt hat.
 - „Zwei Wahrheiten, eine Lüge“ wurde auf Wunsch entfernt (Dez. 2026).
+- **Awards** (`aw`, nach dem Siegerteam): Liste `C.awards` (`t` Titel, `d` Bedeutung, `fix` fester Gewinner ohne Abstimmung, `cnt` Stimmenzahl zeigen; bei LVP, Biggest Fraud, VAR bewusst aus). Alle wählen am Handy geheim eine Person, sich selbst nicht. Gleichstand → Moderator tippt den Gewinner an. Trommelwirbel (`SND.drum`), nach `AWPOP` ms Name + Konfetti + Fanfare. Gewinner in `S.awDone`, am Ende Übersicht (`S.aw.sum`). Wer schon einen Award hat, bleibt wählbar (Mithulan wollte kein Ausgrauen). Feste Gewinner sind möglich, in der Standardliste aber keine (Lifetime Achievement Award auf Wunsch entfernt).
 - **Finale:** Einsatz per Handy (gedeckelt auf den eigenen Punktestand), Antwort per Handy, Moderator wertet.
 
 ## Länge und Punkte (Entscheidung Mithulan, Dez. 2026)
