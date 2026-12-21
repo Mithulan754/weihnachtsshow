@@ -98,6 +98,11 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .mixnames{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}
 .mixn{background:#00000066;border:.3vw solid #ffffff33;border-radius:999px;padding:.8vh 2.2vw;font-size:2.1vw;font-weight:900}
 .mixn.ok{background:var(--tc);border-color:var(--tc);color:#fff;animation:pop .3s}.mixn.rev{background:var(--cream);color:var(--night);border-color:var(--cream);animation:pop .3s}
+@keyframes facepop{0%{transform:scale(0) rotate(-14deg);opacity:0}55%{transform:scale(1.18) rotate(4deg);opacity:1}75%{transform:scale(.94) rotate(-2deg)}100%{transform:none;opacity:1}}
+.mixrow{display:flex;gap:2.5vw;align-items:center;justify-content:center}.mixrow .mixpic canvas{max-width:42vw;max-height:58vh}
+.face{margin:0;display:grid;gap:1.6vh;justify-items:center;width:min(23vw,42vh);animation:facepop .7s both}
+.face img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 25%;border-radius:50%;border:.5vw solid var(--cream);box-shadow:0 1vw 3vw #00000088;background:#000}.face.ok img{border-color:var(--tc)}
+.face .mixn{animation:none;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .zeich{width:min(92vw,1500px);display:grid;gap:1.6vh;justify-items:center}
 .zbar{display:flex;gap:2vw;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:900;font-size:1.8vw}.zbar .vteam{border:.3vw solid var(--tc);border-radius:999px;padding:.5vh 1.6vw;background:#00000055}
 .ztime{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.4vw;color:var(--gold);min-width:9vw;text-align:center}.ztime.low{color:var(--no)}
@@ -189,6 +194,7 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .mixed{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:640px){.mixed{grid-template-columns:1fr}}
 .mixthumb{width:150px;aspect-ratio:1;border-radius:10px;background:#00000066;display:grid;place-items:center;font-size:13px;text-align:center;overflow:hidden;padding:6px}.mixthumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
 label.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--gold);color:var(--night);font-weight:800;cursor:pointer;flex:1 1 120px}
+.mixfaces{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mixface{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mixface .mixthumb{width:84px;height:84px;padding:0;border-radius:50%;flex:none;font-size:11px}.mixface .mixthumb img{width:84px;height:84px;border-radius:50%;object-position:50% 25%}
 .saved{color:var(--ok);font-weight:800;font-size:14px;opacity:0;transition:opacity .3s}.saved.show{opacity:1}
 a{color:var(--gold)}
 </style>
@@ -300,7 +306,7 @@ function normalize(c) {
   out.finale = { ...d.finale, ...(c.finale || {}) };
   out.media = { ...d.media, ...(c.media || {}) };
   out.mix = { ...d.mix, ...(c.mix || {}) };
-  out.mix.items = (Array.isArray(c.mix?.items) ? c.mix.items : d.mix.items).map(x => ({ a: String(x?.a ?? ''), b: String(x?.b ?? ''), img: String(x?.img ?? '') }));
+  out.mix.items = (Array.isArray(c.mix?.items) ? c.mix.items : d.mix.items).map(x => ({ a: String(x?.a ?? ''), b: String(x?.b ?? ''), img: String(x?.img ?? ''), ia: String(x?.ia ?? ''), ib: String(x?.ib ?? '') }));
   out.zeich = { ...d.zeich, ...(c.zeich || {}) };
   if (!Array.isArray(out.zeich.terms)) out.zeich.terms = d.zeich.terms;
   out.mow = { ...d.mow, ...(c.mow || {}) };
@@ -351,6 +357,8 @@ function mowCount(S, C) {
     const maj = m > l ? 'mehr' : l > m ? 'weniger' : null;
     return { m, l, n: vs.length, maj, pts: maj ? (maj === it.dir ? pts : 0) : (vs.length ? Math.round(pts / 20) * 10 : 0) }; });
 }
+const mixIds = it => [it.img, it.ia, it.ib].filter(Boolean);  // Mischbild und die zwei Originalfotos
+const FACEPOP = [900, 1900];  // ms nach dem Auflösen, bis Person 1 und 2 aufploppen
 const MIXMIN = .25;  // am Ende ist ein Bild noch ein Viertel wert
 const mixVal = (C, ms) => { const p = Math.min(1, ms / ((Number(C.mix.sec) || 30) * 1000)); return Math.round((Number(C.mix.pts) || 0) * (1 - (1 - MIXMIN) * p) / 10) * 10; };
 const mixHalf = v => Math.max(10, Math.round(v / 20) * 10);
@@ -434,6 +442,7 @@ const SND = {
   buzz: t => { tone(t ? 660 : 440, .4, 'sawtooth', .16); tone(t ? 880 : 554, .4, 'square', .07, .04); },
   right: () => { tone(784, .15, 'triangle', .25); tone(1047, .35, 'triangle', .25, .14); },
   wrong: () => { tone(140, .55, 'sawtooth', .22); },
+  plop: () => { tone(330, .09, 'sine', .3); tone(720, .16, 'sine', .3, .07); },
   end: () => { [523, 392, 262].forEach((f, i) => tone(f, .35, 'triangle', .25, i * .22)); }
 };
 
@@ -699,9 +708,9 @@ function startTV() {
       case 'mdone': { const x = S.mix; if (!x.buzz) return; const t = x.buzz.team, hv = mixHalf(x.buzz.v); let n = 0;
         [0, 1].forEach(k => { if (x.mark[k] && x.found[k] == null) { x.found[k] = t; S.scores[t] += hv; n++; } });
         x.mark = [false, false]; x.last = { team: t, pts: n * hv }; if (!x.locked.includes(t)) x.locked.push(t); x.buzz = null;
-        if (x.found.every(f => f != null) || x.locked.length > 1) { x.reveal = true; S.mixUsed[x.idx] = true; } else { x.run = true; x.t0 = Date.now() - x.el; }
+        if (x.found.every(f => f != null) || x.locked.length > 1) { mixReveal(); } else { x.run = true; x.t0 = Date.now() - x.el; }
         n ? SND.right() : SND.wrong(); break; }
-      case 'mreveal': { const x = S.mix; if (x.reveal) return; if (x.run) x.el = Date.now() - x.t0; x.run = false; x.buzz = null; x.reveal = true; S.mixUsed[x.idx] = true; break; }
+      case 'mreveal': { const x = S.mix; if (x.reveal) return; if (x.run) x.el = Date.now() - x.t0; x.run = false; x.buzz = null; mixReveal(); break; }
       case 'xteam': if (S.zeich.running) return; S.zeich.team = m.team; S.zeich.round = 0; S.zeich.drawer = nextDrawer(m.team); break;
       case 'xdrawer': if (S.zeich.running || S.players[m.cid]?.team !== S.zeich.team) return; S.zeich.drawer = m.cid; break;
       case 'xstart': { const z = S.zeich; if (z.running || !S.players[z.drawer]) return; z.running = true; z.endsAt = Date.now() + C.zeich.sec * 1000; z.round = 0; z.ep = Date.now(); if (!z.done.includes(z.drawer)) z.done.push(z.drawer); break; }
@@ -782,14 +791,17 @@ function startTV() {
       const fresh = !x.run && !x.buzz && !x.reveal && !x.el, has = PICS[it.img] instanceof Image;
       const names = [it.a, it.b].map((n, k) => { const f = x.found[k];
         return f != null ? `<div class="mixn ok" style="--tc:${TEAMC[f]}">✓ ${esc(n)}</div>` : x.reveal ? `<div class="mixn rev">${esc(n)}</div>` : `<div class="mixn">Person ${k + 1}: ???</div>`; }).join('');
+      // Nach dem Auflösen ploppen links und rechts die Originalfotos auf (falls im Editor hochgeladen)
+      const pics = [it.ia, it.ib].map(id => PICS[id] instanceof Image ? PICS[id].src : ''), faces = x.reveal && pics.some(Boolean);
+      const face = k => { const f = x.found[k]; return `<figure class="face ${f != null ? 'ok' : ''}" data-k="${k}" ${f != null ? `style="--tc:${TEAMC[f]}"` : ''}>${pics[k] ? `<img alt="" src="${pics[k]}">` : ''}<figcaption class="mixn ${f != null ? 'ok' : 'rev'}">${f != null ? '✓ ' : ''}${esc([it.a, it.b][k])}</figcaption></figure>`; };
       let bar;
       if (x.buzz) bar = `<div class="buzzer-win sm" style="--tc:${TEAMC[x.buzz.team]}">🔔 ${esc(x.buzz.name)}<small>${esc(teamName(x.buzz.team))}</small></div><div class="mixval">${mixHalf(x.buzz.v)} pro Person</div>`;
       else if (x.reveal) bar = x.last ? `<div class="res ${x.last.pts ? 'ok' : 'no'}">${x.last.pts ? '+' + x.last.pts + ' für ' + esc(teamName(x.last.team)) : 'Leider falsch!'}</div>` : '';
       else if (x.run) bar = `<div class="mixval">Wert<b id="mixv">${mixVal(C, Date.now() - x.t0)}</b></div><div class="hint pulse">Buzzer offen!</div>${x.last ? `<div class="res ${x.last.pts ? 'ok' : 'no'}">${x.last.pts ? '+' + x.last.pts + ' für ' + esc(teamName(x.last.team)) : esc(teamName(x.last.team)) + ' ist raus'}</div>` : ''}`;
       else bar = `<div class="sub">Zwei Gesichter, ein Bild. Wer steckt drin?</div>`;
       return `<section class="mix"><div class="clue-head">Wer steckt drin? · Bild ${x.idx + 1} von ${items.length}</div>
-        ${has ? `<div class="mixpic"><canvas id="mixc"></canvas></div>` : `<div class="sub">${PICS[it.img] === 'loading' ? 'Bild wird geladen …' : 'Kein Bild gefunden. Wurde es auf diesem Laptop im Fragen-Editor hochgeladen?'}</div>`}
-        <div class="mixnames">${names}</div><div class="mixbar">${bar}</div></section>`;
+        ${faces ? '<div class="mixrow">' + face(0) : ''}${has ? `<div class="mixpic"><canvas id="mixc"></canvas></div>` : `<div class="sub">${PICS[it.img] === 'loading' ? 'Bild wird geladen …' : 'Kein Bild gefunden. Wurde es auf diesem Laptop im Fragen-Editor hochgeladen?'}</div>`}${faces ? face(1) + '</div>' : ''}
+        ${faces ? '' : `<div class="mixnames">${names}</div>`}<div class="mixbar">${bar}</div></section>`;
     },
     zeich: () => {
       const z = S.zeich, dn = S.players[z.drawer]?.name;
@@ -825,10 +837,16 @@ function startTV() {
   // ---- Bilder für „Wer steckt drin?“: von grob verpixelt bis scharf ----
   const PICS = {}; let mixCv = null, mixCols = -1; const mixOff = document.createElement('canvas');
   function loadPics() {
-    for (const it of C.mix.items) { const id = it.img; if (!id || PICS[id]) continue; PICS[id] = 'loading';
+    for (const id of C.mix.items.flatMap(mixIds)) { if (PICS[id]) continue; PICS[id] = 'loading';
       IMG.get(id).then(b => { if (!b) { PICS[id] = 'missing'; lastHTML = ''; return render(); } const im = new Image(); im.onload = () => { PICS[id] = im; lastHTML = ''; render(); }; im.onerror = () => { PICS[id] = 'missing'; }; im.src = URL.createObjectURL(b); })
         .catch(() => { PICS[id] = 'missing'; }); }
   }
+  function mixReveal() {
+    const x = S.mix, it = C.mix.items[x.idx]; x.reveal = true; x.rt = Date.now(); S.mixUsed[x.idx] = true;
+    [it?.ia, it?.ib].forEach((id, k) => { if (PICS[id] instanceof Image) setTimeout(() => { if (S.mix === x && S.screen === 'mix') SND.plop(); }, FACEPOP[k]); });
+  }
+  // Startzeit der Animation hängt am Auflösen, damit sie bei einem Neuaufbau der Seite nicht nochmal läuft
+  const timeFaces = () => document.querySelectorAll('.face').forEach(el => { el.style.animationDelay = (S.mix.rt || 0) + FACEPOP[el.dataset.k] - Date.now() + 'ms'; });
   function drawMix() {
     const cv = document.getElementById('mixc'), it = C.mix.items[S.mix.idx], im = it && PICS[it.img]; if (!cv || !(im instanceof Image)) return;
     const x = S.mix, ms = x.run ? Date.now() - x.t0 : x.el, p = x.reveal ? 1 : Math.min(1, ms / ((Number(C.mix.sec) || 30) * 1000));
@@ -878,7 +896,7 @@ function startTV() {
     const scroll = document.querySelector('.dbody')?.scrollTop || 0;
     $('#app').innerHTML = html;
     const db = document.querySelector('.dbody'); if (db) db.scrollTop = scroll;
-    mixCv = null; drawMix(); drawTV();
+    mixCv = null; drawMix(); timeFaces(); drawTV();
     if (window.QRCode) {
       const q1 = $('#qr1'), q2 = $('#qr2');
       if (q1) new QRCode(q1, { text: urlFor('spieler'), width: 300, height: 300, colorDark: '#0b2a20', colorLight: '#fff7e8', correctLevel: QRCode.CorrectLevel.M });
@@ -1077,7 +1095,9 @@ function startEditor() {
       <p class="note"><b>Wichtig:</b> Die Bilder werden nur in diesem Browser auf diesem Gerät gespeichert, nicht im Internet. Lade sie deshalb auf dem Laptop hoch, der am Abend am Fernseher hängt. „Datei herunterladen“ nimmt die Bilder mit.</p></div>`
       + C.mix.items.map((it, k) => `<div class="box"><h3>Bild ${k + 1}</h3><div class="mixed"><div class="mixthumb" data-img="${esc(it.img)}">${it.img ? 'lädt …' : 'Noch kein Bild'}</div>
         <div style="display:grid;gap:10px"><div class="grid2">${fld('Person 1', `mix.items.${k}.a`, it.a, 'text', 'placeholder="z. B. Will Smith"')}${fld('Person 2', `mix.items.${k}.b`, it.b, 'text', 'placeholder="z. B. Kiru"')}</div>
-        <div class="row"><label class="btn">${it.img ? 'Anderes Bild wählen' : 'Bild wählen'}<input type="file" accept="image/*" data-mixfile="${k}" hidden></label><button data-act="mdel" data-k="${k}">Löschen</button></div></div></div></div>`).join('')
+        <div class="row"><label class="btn">${it.img ? 'Anderes Bild wählen' : 'Bild wählen'}<input type="file" accept="image/*" data-mixfile="${k}" data-slot="img" hidden></label><button data-act="mdel" data-k="${k}">Löschen</button></div>
+        <p class="note">Originalfotos (freiwillig): Sie ploppen beim Auflösen links und rechts vom Mischbild auf.</p>
+        <div class="mixfaces">${[['ia', it.a, 1], ['ib', it.b, 2]].map(([s, n, i]) => `<div class="mixface"><div class="mixthumb" data-img="${esc(it[s])}">${it[s] ? 'lädt …' : 'Kein Foto'}</div><label class="btn">Foto ${esc(n || 'Person ' + i)}<input type="file" accept="image/*" data-mixfile="${k}" data-slot="${s}" hidden></label></div>`).join('')}</div></div></div></div>`).join('')
       + `<div class="row"><button class="b2" data-act="madd">+ Bild hinzufügen</button></div>`;
     if (TAB === 'zeich') b = `<div class="box"><p class="note">Eine Person zeichnet den Begriff mit dem Finger auf dem Handy, die Zeichnung erscheint live auf dem Fernseher, das eigene Team rät.</p>
       <div class="grid2">${fld('Sekunden pro Runde', 'zeich.sec', C.zeich.sec, 'number')}${fld('Punkte pro erratenem Begriff', 'zeich.pts', C.zeich.pts, 'number')}</div>
@@ -1112,10 +1132,10 @@ function startEditor() {
     if (a === 'def' && confirm('Alle Fragen auf meine Vorschläge zurücksetzen? Deine Änderungen gehen verloren.')) { C = normalize(null); save(); render(); }
     if (a === 'wadd') { C.mow.items.push({ q: 'Neue Frage', ref: '', dir: 'mehr', a: '' }); save(); render(); }
     if (a === 'wdel' && confirm('Diese Frage löschen?')) { C.mow.items.splice(Number(b.dataset.k), 1); save(); render(); }
-    if (a === 'madd') { C.mix.items.push({ a: '', b: '', img: '' }); save(); render(); }
-    if (a === 'mdel' && confirm('Dieses Bild löschen?')) { const [it] = C.mix.items.splice(Number(b.dataset.k), 1); if (it?.img) IMG.del(it.img).catch(() => {}); save(); render(); }
+    if (a === 'madd') { C.mix.items.push({ a: '', b: '', img: '', ia: '', ib: '' }); save(); render(); }
+    if (a === 'mdel' && confirm('Dieses Bild löschen?')) { const [it] = C.mix.items.splice(Number(b.dataset.k), 1); if (it) mixIds(it).forEach(id => IMG.del(id).catch(() => {})); save(); render(); }
     if (a === 'dl') (async () => { const out = clone(C); out._bilder = {};
-      for (const it of C.mix.items) if (it.img) { const bl = await IMG.get(it.img).catch(() => null); if (bl) out._bilder[it.img] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(bl); }); }
+      for (const id of C.mix.items.flatMap(mixIds)) { const bl = await IMG.get(id).catch(() => null); if (bl) out._bilder[id] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(bl); }); }
       const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'gameshow-fragen.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); })();
     if (a === 'ul') $('#file').click();
   });
@@ -1133,8 +1153,8 @@ function startEditor() {
     return new Promise(r => cv.toBlob(r, 'image/jpeg', .88));
   }
   document.addEventListener('change', e => {
-    const k = e.target.dataset?.mixfile; if (k == null || !e.target.files[0]) return; const it = C.mix.items[Number(k)]; if (!it) return;
-    shrink(e.target.files[0]).then(async bl => { const id = 'm' + uid() + uid(); await IMG.put(id, bl); if (it.img) IMG.del(it.img).catch(() => {}); it.img = id; save(); render(); })
+    const k = e.target.dataset?.mixfile; if (k == null || !e.target.files[0]) return; const it = C.mix.items[Number(k)], slot = e.target.dataset.slot; if (!it) return;
+    shrink(e.target.files[0]).then(async bl => { const id = 'm' + uid() + uid(); await IMG.put(id, bl); if (it[slot]) IMG.del(it[slot]).catch(() => {}); it[slot] = id; save(); render(); })
       .catch(() => alert('Dieses Bild konnte nicht gelesen werden. Bitte als JPG oder PNG speichern und nochmal versuchen.'));
   });
   render();
