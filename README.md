@@ -25,9 +25,10 @@ Hinweis: Die Seite ist öffentlich, aber nur wer den Link kennt, findet sie. Die
 ## 3. Am Abend
 
 1. Laptop per HDMI an den Fernseher, Startseite öffnen, **Show starten**.
-2. Alle scannen den großen QR-Code, geben ihren Namen ein und wählen ein Team.
-3. Du scannst den kleinen Moderator-QR-Code und gibst die PIN ein. Ab da steuerst du alles vom Handy: Fragen öffnen, Buzzer freigeben, richtig/falsch, Duell-Antworten aufdecken, Pantomime-Timer, Finale.
-4. Reihenfolge: Lobby → Brett → Pantomime → Duell → Wer steckt drin? → Zeichnen → Mehr oder weniger → Wer würde eher? → Finale → Sieger.
+2. Stehen noch Namen von der Probe in der Lobby: Steuerung → **Alte Spieler entfernen**.
+3. Alle scannen den großen QR-Code, geben ihren Namen ein und wählen ein Team.
+4. Du scannst den kleinen Moderator-QR-Code und gibst die PIN ein. Ab da steuerst du alles vom Handy: Fragen öffnen, Buzzer freigeben, richtig/falsch, Duell-Antworten aufdecken, Pantomime-Timer, Finale.
+5. Reihenfolge: Lobby → Brett → Duell → Pantomime → Wer steckt drin? → Zeichnen → Mehr oder weniger → Wer würde eher? → Finale → Sieger.
 
 ## 4. Notfall
 

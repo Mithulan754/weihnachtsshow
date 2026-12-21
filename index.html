@@ -474,7 +474,7 @@ function modPanel(S, C) {
   let h = `<div class="mp-scores">${[0,1].map(t => `<div class="mps" style="--tc:${TEAMC[t]}"><span>${esc(tn(C,t))}</span><b>${S.scores[t]}</b><div class="mpsb"><button data-cmd="${A({c:'score',team:t,d:-100})}">−100</button><button data-cmd="${A({c:'score',team:t,d:100})}">+100</button></div></div>`).join('')}</div>
   <nav class="mp-nav">${NAV.map(([k,l]) => `<button class="${S.screen === k || (k === 'board' && S.screen === 'clue') ? 'on' : ''}" data-cmd="${A({c:'go',screen:k})}">${l}</button>`).join('')}</nav>
   <div class="mp-body">${(MP[S.screen] || (() => ''))(S, C)}</div>
-  <div class="mp-foot row"><button data-confirm="Wirklich alle Punkte und das Brett zurücksetzen? Die Spieler bleiben angemeldet." data-cmd="${A({c:'reset'})}">Neues Spiel (Punkte auf 0)</button></div>`;
+  <div class="mp-foot row"><button data-confirm="Wirklich alle Punkte und das Brett zurücksetzen? Die Spieler bleiben angemeldet." data-cmd="${A({c:'reset'})}">Neues Spiel (Punkte auf 0)</button><button data-confirm="Alle Spieler entfernen, deren Handy gerade nicht verbunden ist? Punkte bleiben erhalten." data-cmd="${A({c:'clean'})}">Alte Spieler entfernen</button></div>`;
   return `<div class="mp">${h}</div>`;
 }
 const MP = {
@@ -714,6 +714,8 @@ function startTV() {
         S.screen = m.screen; if (m.screen === 'zeich' && !S.players[S.zeich.drawer]) S.zeich.drawer = nextDrawer(S.zeich.team); break;
       case 'intro': stopSong(); S.screen = 'intro'; if (!introOk) setTimeout(() => { if (S.screen === 'intro') cmd({ c: 'go', screen: 'board' }); }, 2500); break;
       case 'score': S.scores[m.team] += Number(m.d) || 0; break;
+      // Verbundene Handys bleiben; wer fälschlich fliegt, meldet sich beim nächsten Verbinden von selbst wieder an
+      case 'clean': { const on = online(); S.players = Object.fromEntries(Object.entries(S.players).filter(([c]) => on.has(c))); break; }
       case 'reset': stopSong(); S = freshState(S.players); break;
       case 'pick': if (!C.jeopardy[m.ci]?.clues[m.i]) return; stopSong(); S.clue = { ci: m.ci, i: m.i, open: false, buzz: null, locked: [], est: {}, reveal: false, result: null, win: null }; S.screen = 'clue'; break;
       case 'open': if (!k || k.reveal) return; k.open = true; k.buzz = null; break;

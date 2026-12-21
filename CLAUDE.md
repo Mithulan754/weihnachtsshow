@@ -27,7 +27,7 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 ## Spielablauf und Bildschirme (`S.screen`)
 
-`lobby` → `intro` → `board`/`clue` (Jeopardy 5×5) → `panto` → `duell` → `mix` → `zeich` → `mow` → `wer` → `finale` → `sieger` (Mithulan: damit sind alle Spiele komplett)
+`lobby` → `intro` → `board`/`clue` (Jeopardy, 5 Kategorien × `C.rows`) → `duell` → `panto` → `mix` → `zeich` → `mow` → `wer` → `finale` → `sieger` (Mithulan: damit sind alle Spiele komplett)
 
 - **Jeopardy:** Kategorien vom Typ `normal`, `emoji`, `schaetzen` (beide Teams tippen eine Zahl, das nähere gewinnt automatisch), `song` (YouTube-Link mit Start/Dauer; Links müssen noch eingetragen werden).
 - **Familien-Duell:** „typische“ Antworten mit geschätzten Punkten (keine echte Umfrage, so gewollt).
