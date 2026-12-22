@@ -29,7 +29,7 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 `lobby` → `intro` → `board`/`clue` (Jeopardy, 5 Kategorien × `C.rows`) → `duell` → `panto` → `mix` → `zeich` → `mow` → `wer` → `finale` → `sieger` → `aw` (Awards)
 
-- **Jeopardy:** Kategorien vom Typ `normal`, `emoji`, `schaetzen` (beide Teams tippen eine Zahl, das nähere gewinnt automatisch), `song` (YouTube-Link mit Start/Dauer; Links müssen noch eingetragen werden).
+- **Jeopardy:** Kategorien vom Typ `normal`, `emoji`, `schaetzen` (beide Teams tippen eine Zahl, das nähere gewinnt automatisch), `song` (YouTube-Link mit Start/Dauer; Links müssen noch eingetragen werden), `bild` (Foto aus IndexedDB, `clues[].img` = ID, gebuzzert wie normal; Standard „Wo war das?“: Fotos von Orten aus gemeinsamen Ferien/Familienfesten, lädt Mithulan hoch; Kinderfotos verworfen, weil die Mitspieler sie selbst liefern müssten) und `rf` (Richtig oder falsch: beide Teams tippen am Handy, Lösung in `clues[].r`, jedes richtige Team bekommt die Punkte). Standard-Brett (Dez. 2026): Song-Intro, Schätzfragen, Wo war das?, Emoji-Rätsel, Richtig oder falsch? (ersetzen „Schweiz“ und „Weihnachten“). `allImgIds(C)` sammelt alle lokalen Bilder für Laden und Export.
 - **Familien-Duell:** „typische“ Antworten mit geschätzten Punkten (keine echte Umfrage, so gewollt).
 - **Pantomime:** Begriff steht nur auf dem Moderator-Handy. Mit Video (s. u.) läuft es im Vollbild mit Countdown-Overlay.
 - **Wer steckt drin?** (`mix`): KI-Mischbild aus zwei Personen (z. B. Promi + Familienmitglied), von Mithulan erstellt. Startet grob verpixelt (Canvas, Spalten `4·30^p`) und wird in `C.mix.sec` Sekunden scharf; Wert sinkt linear von `C.mix.pts` auf 25 %. Buzzern friert Zeit und Wert ein; Moderator tippt an, welche Person(en) richtig waren, jede bringt den halben Wert. Danach ist das Team bei diesem Bild gesperrt, das andere darf weiter (Bild läuft weiter). **Bilder liegen nur lokal in IndexedDB** (`wgs-bilder`, max. 1600 px JPEG), bewusst nicht im öffentlichen Repo; `C.mix.items[].img` ist nur die ID, `ia`/`ib` sind die IDs der freiwilligen Originalfotos von Person 1 und 2. Beim Auflösen (`mixReveal()`) ploppen sie links und rechts vom Mischbild auf (Zeiten in `FACEPOP`, Startzeit `S.mix.rt`); ohne Fotos erscheinen nur die Namen. Der Editor-Export nimmt sie als `_bilder` (Data-URLs) mit.
@@ -44,7 +44,7 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 - Show war mit ca. 1,5 h Spielzeit zu lang (Abend 2 h inkl. Essen und Wichteln) und das Brett entschied fast alles. Deshalb: Brett 4 Reihen (`C.rows`, 100–400), Duell 3 Fragen, Mehr/Weniger 6 Fragen, Wer würde eher? 5 Fragen; nach dem Brett doppelte Punkte (Duell `C.duellX` = 2, Pantomime/Zeichnen/Mehr-Weniger 200, Wer steckt drin? 800 Start).
 - Teams heißen passend zum Intro **Team Afronation** (Team 1, rot) und **Team Pantex** (Team 2, blau).
-- `C.ver` = 3 (2: Länge/Punkte, 3: Teamnamen): `normalize()` stellt ältere gespeicherte Stände um, aber nur Werte, die noch dem alten Standard entsprechen. Bei künftigen Standard-Änderungen `ver` erhöhen und genauso migrieren, sonst sieht der Show-Laptop die neuen Standards nicht.
+- `C.ver` = 4 (2: Länge/Punkte, 3: Teamnamen, 4: neue Brett-Kategorien, nur wenn „Schweiz“/„Weihnachten“ unverändert): `normalize()` stellt ältere gespeicherte Stände um, aber nur Werte, die noch dem alten Standard entsprechen. Bei künftigen Standard-Änderungen `ver` erhöhen und genauso migrieren, sonst sieht der Show-Laptop die neuen Standards nicht.
 
 ## Videos
 

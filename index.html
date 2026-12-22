@@ -71,6 +71,8 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .buzzer-win small{font-family:Nunito;font-weight:800;font-size:1.6vw;opacity:.9;margin-left:.8vw}
 .buzzer-win.sm{font-size:2.2vw}
 .res{font-size:2.2vw;font-weight:900}.res.ok{color:var(--ok)}.res.no{color:var(--no)}
+.kpic{line-height:0;border-radius:1.4vw;overflow:hidden;border:.4vw solid var(--gold);box-shadow:0 1vw 3vw #00000088;background:#000;animation:pop .4s}.kpic img{display:block;max-height:54vh;max-width:80vw;width:auto;height:auto}
+.rfa{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.4vw}.rfa.r{color:var(--ok)}.rfa.f{color:var(--no)}
 .est{display:flex;gap:2vw;justify-content:center;flex-wrap:wrap}
 .estbox{border:.3vw solid var(--tc);border-radius:1vw;padding:1.5vh 2vw;min-width:22vw;display:grid;gap:.5vh;background:#00000044}
 .estbox span{font-size:1.5vw;font-weight:800}.estbox b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3vw}.estbox em{color:var(--ok);font-style:normal;font-weight:900;font-size:1.8vw}
@@ -244,7 +246,7 @@ let SEND = () => {};
 const DEFAULT = {
   teams: [{ name: 'Team Afronation' }, { name: 'Team Pantex' }],
   pin: '2412',
-  ver: 3,
+  ver: 4,
   rows: 4,
   duellX: 2,
   jeopardy: [
@@ -260,24 +262,20 @@ const DEFAULT = {
       { v: 300, q: 'Wie hoch ist das Matterhorn (in Metern)?', a: '4478 m', n: 4478 },
       { v: 400, q: 'Wie lang ist der Gotthard-Basistunnel (in km)?', a: '57 km', n: 57 },
       { v: 500, q: 'Wie viele Kilometer sind es Luftlinie von Berlin nach Zürich?', a: 'rund 670 km', n: 670 }] },
-    { name: 'Schweiz', type: 'normal', clues: [
-      { v: 100, q: 'Wie heißt die Hauptstadt der Schweiz?', a: 'Bern (offiziell „Bundesstadt“)' },
-      { v: 200, q: 'Wie viele Kantone hat die Schweiz?', a: '26' },
-      { v: 300, q: 'Nennt alle vier Landessprachen der Schweiz.', a: 'Deutsch, Französisch, Italienisch, Rätoromanisch' },
-      { v: 400, q: 'Welcher Berg war bis 2023 auf der Toblerone-Packung abgebildet?', a: 'Das Matterhorn' },
-      { v: 500, q: 'Wofür steht das „CH“ im Länderkürzel der Schweiz?', a: 'Confoederatio Helvetica' }] },
+    { name: 'Wo war das?', type: 'bild', clues: [
+      { v: 100, q: 'Wo war das?', a: '', img: '' }, { v: 200, q: 'Wo war das?', a: '', img: '' }, { v: 300, q: 'Wo war das?', a: '', img: '' }, { v: 400, q: 'Wo war das?', a: '', img: '' }, { v: 500, q: 'Wo war das?', a: '', img: '' }] },
     { name: 'Emoji-Rätsel', type: 'emoji', clues: [
       { v: 100, q: '🧀🫕🇨🇭', a: 'Käsefondue' },
       { v: 200, q: '❄️👸⛄', a: 'Die Eiskönigin' },
       { v: 300, q: '🏠👦🎄🪤', a: 'Kevin – Allein zu Haus' },
       { v: 400, q: '💚😠🎁🏔️🐕', a: 'Der Grinch' },
       { v: 500, q: '🎄💡💡💡🏠⚡👨‍👩‍👧‍👦', a: 'Schöne Bescherung' }] },
-    { name: 'Weihnachten', type: 'normal', clues: [
-      { v: 100, q: 'Welche Farbe hat die Nase von Rudolph, dem Rentier?', a: 'Rot' },
-      { v: 200, q: 'Wie viele Türchen hat ein klassischer Adventskalender?', a: '24' },
-      { v: 300, q: 'In welchem Land steht das „Santa Claus Village“, das als Heimat des Weihnachtsmanns gilt?', a: 'Finnland (Rovaniemi, Lappland)' },
-      { v: 400, q: 'Aus welchem Land stammt der Brauch, einen geschmückten Tannenbaum aufzustellen?', a: 'Deutschland (deutschsprachiger Raum, 16. Jh.)' },
-      { v: 500, q: 'Welcher Getränkekonzern hat das Bild vom rot-weißen Weihnachtsmann in der Werbung populär gemacht?', a: 'Coca-Cola (ab 1931)' }] }
+    { name: 'Richtig oder falsch?', type: 'rf', clues: [
+      { v: 100, q: 'In der Schweiz ist es verboten, nur ein einzelnes Meerschweinchen zu halten.', r: 'richtig', a: 'Meerschweinchen brauchen laut Tierschutzverordnung Gesellschaft von Artgenossen.' },
+      { v: 200, q: 'Das Lied „Stille Nacht, heilige Nacht“ wurde in der Schweiz komponiert.', r: 'falsch', a: 'In Oberndorf bei Salzburg (Österreich), 1818.' },
+      { v: 300, q: 'Der Weihnachtsstern (die rote Pflanze) stammt ursprünglich aus Mexiko.', r: 'richtig', a: 'Er wächst dort wild als Strauch.' },
+      { v: 400, q: 'Das Matterhorn ist der höchste Berg der Schweiz.', r: 'falsch', a: 'Der höchste ist die Dufourspitze mit 4634 m.' },
+      { v: 500, q: 'Die Toblerone wurde in Zürich erfunden.', r: 'falsch', a: 'In Bern, 1908, von Theodor Tobler.' }] }
   ],
   duell: [
     { q: 'Nenne etwas, das an Weihnachten nicht fehlen darf.', a: [{t:'Weihnachtsbaum',p:32},{t:'Geschenke',p:24},{t:'Familie',p:18},{t:'Plätzchen',p:10},{t:'Weihnachtsmusik',p:8},{t:'Schnee',p:5}] },
@@ -308,7 +306,7 @@ const DEFAULT = {
   media: { intro: 'intro.mp4', panto: 'pantomime.mp4', pantoVol: 30 },
   finale: { cat: 'Schweizer Erfindungen', q: 'Welcher Schweizer erfand 1875 die Milchschokolade?', a: 'Daniel Peter (mit Kondensmilch von Henri Nestlé)' }
 };
-const TYPES = [['normal','Normale Fragen'],['emoji','Emoji-Rätsel'],['schaetzen','Schätzfragen'],['song','Song-Intro']];
+const TYPES = [['normal','Normale Fragen'],['emoji','Emoji-Rätsel'],['schaetzen','Schätzfragen'],['song','Song-Intro'],['bild','Bilder-Rätsel'],['rf','Richtig oder falsch']];
 
 function normalize(c) {
   const d = clone(DEFAULT);
@@ -318,7 +316,7 @@ function normalize(c) {
   out.pin = String(c.pin ?? d.pin);
   out.jeopardy = (Array.isArray(c.jeopardy) && c.jeopardy.length ? c.jeopardy : d.jeopardy).slice(0, 6).map((cat, ci) => ({
     name: String(cat.name ?? ''), type: TYPES.some(t => t[0] === cat.type) ? cat.type : 'normal',
-    clues: [0,1,2,3,4].map(i => ({ v: (i + 1) * 100, q: '', a: '', yt: '', start: 0, dur: 8, n: 0, ...(cat.clues?.[i] || {}) }))
+    clues: [0,1,2,3,4].map(i => { const x = { v: (i + 1) * 100, q: '', a: '', yt: '', start: 0, dur: 8, n: 0, img: '', r: 'richtig', ...(cat.clues?.[i] || {}) }; x.img = String(x.img || ''); x.r = x.r === 'falsch' ? 'falsch' : 'richtig'; return x; })
   }));
   out.duell = (Array.isArray(c.duell) ? c.duell : d.duell).map(x => ({ q: String(x.q ?? ''), a: (x.a || []).map(a => ({ t: String(a.t ?? ''), p: Number(a.p) || 0 })) }));
   out.panto = { ...d.panto, ...(c.panto || {}) };
@@ -348,7 +346,14 @@ function normalize(c) {
   }
   // ver 3: Teamnamen passend zum Intro-Video (nur wenn noch die alten Standardnamen stehen)
   if (!(Number(c.ver) >= 3)) ['Team Rentier', 'Team Schneemann'].forEach((old, t) => { if (out.teams[t].name === old) out.teams[t].name = d.teams[t].name; });
-  out.ver = 3;
+  // ver 4: Brett-Kategorien „Schweiz“ und „Weihnachten“ durch „Wo war das?“ und „Richtig oder falsch?“ ersetzen (nur wenn unverändert)
+  if (!(Number(c.ver) >= 4)) {
+    const OLD = { Schweiz: 'Wie heißt die Hauptstadt der Schweiz?|Wie viele Kantone hat die Schweiz?|Nennt alle vier Landessprachen der Schweiz.|Welcher Berg war bis 2023 auf der Toblerone-Packung abgebildet?|Wofür steht das „CH“ im Länderkürzel der Schweiz?',
+      Weihnachten: 'Welche Farbe hat die Nase von Rudolph, dem Rentier?|Wie viele Türchen hat ein klassischer Adventskalender?|In welchem Land steht das „Santa Claus Village“, das als Heimat des Weihnachtsmanns gilt?|Aus welchem Land stammt der Brauch, einen geschmückten Tannenbaum aufzustellen?|Welcher Getränkekonzern hat das Bild vom rot-weißen Weihnachtsmann in der Werbung populär gemacht?' };
+    const NEW = { Schweiz: 'bild', Weihnachten: 'rf' };
+    out.jeopardy = out.jeopardy.map(cat => OLD[cat.name] && cat.type === 'normal' && cat.clues.map(x => x.q).join('|') === OLD[cat.name] ? normalize({ ver: 4, jeopardy: [d.jeopardy.find(x => x.type === NEW[cat.name])] }).jeopardy[0] : cat);
+  }
+  out.ver = 4;
   return out;
 }
 const loadContent = () => normalize(LS.get('wgs-content', null));
@@ -393,6 +398,8 @@ function werCount(S, C, ids) {
 }
 const WERPOP = [700, 2200];
 const AWPOP = 1800;  // ms Trommelwirbel, bevor der Award-Gewinner aufploppt  // ms nach dem Auflösen: erst die Person, dann die Teams
+// alle lokal gespeicherten Bilder: Mischbilder, Originalfotos und Bilder auf dem Brett
+const allImgIds = C => [...C.mix.items.flatMap(mixIds), ...C.jeopardy.flatMap(c => c.clues.map(x => x.img))].filter(Boolean);
 const mixIds = it => [it.img, it.ia, it.ib].filter(Boolean);  // Mischbild und die zwei Originalfotos
 const FACEPOP = [900, 1900];  // ms nach dem Auflösen, bis Person 1 und 2 aufploppen
 const MIXMIN = .25;  // am Ende ist ein Bild noch ein Viertel wert
@@ -505,7 +512,10 @@ const MP = {
     const k = S.clue; if (!k) return ''; const cat = C.jeopardy[k.ci], cl = cat.clues[k.i];
     let h = `<div class="mp-card"><div class="mp-k">${esc(cat.name)} · ${cl.v}</div><div class="mp-q">${esc(cl.q)}</div><div class="mp-a">Antwort: <b>${esc(cl.a)}</b></div></div>`;
     if (cat.type === 'song') h += cl.yt ? `<div class="row"><button class="b2" data-cmd="${A({c:'play'})}">▶ Abspielen</button><button data-cmd="${A({c:'stop'})}">■ Stopp</button></div>` : `<p class="note">Kein YouTube-Link hinterlegt: Lied selbst abspielen (z. B. Spotify).</p>`;
-    if (cat.type === 'schaetzen') {
+    if (cat.type === 'rf') {
+      h += `<div class="mp-card">${[0,1].map(t => `<div><b style="color:${TEAMC[t]}">${esc(tn(C,t))}:</b> ${k.est[t] ? (k.est[t].v === 'richtig' ? '✓ Richtig' : '✕ Falsch') + ' <span class="note">(' + esc(k.est[t].by) + ')</span>' : '–'}</div>`).join('')}<div class="note">Lösung: ${cl.r === 'richtig' ? '✓ Richtig' : '✕ Falsch'}</div></div>`;
+      if (!k.reveal) h += `<div class="row">${k.open ? '' : `<button class="b2" data-cmd="${A({c:'open'})}">Abstimmung freigeben</button>`}<button class="b1" data-cmd="${A({c:'reveal'})}">Auflösen &amp; Punkte vergeben</button></div>`;
+    } else if (cat.type === 'schaetzen') {
       h += `<div class="mp-card">${[0,1].map(t => `<div><b style="color:${TEAMC[t]}">${esc(tn(C,t))}:</b> ${k.est[t] ? fmt(k.est[t].v) + ' <span class="note">(' + esc(k.est[t].by) + ')</span>' : '–'}</div>`).join('')}<div class="note">Richtig: ${esc(fmt(cl.n))}</div></div>`;
       if (!k.reveal) h += `<div class="row">${k.open ? '' : `<button class="b2" data-cmd="${A({c:'open'})}">Schätzungen freigeben</button>`}<button class="b1" data-cmd="${A({c:'reveal'})}">Auflösen &amp; Punkte vergeben</button></div>`;
     } else {
@@ -688,7 +698,8 @@ function startTV() {
     const sc = S.screen;
     if (sc === 'lobby' || sc === 'board') { v.kind = 'buzz'; v.msg = sc === 'lobby' ? 'Teste deinen Buzzer!' : 'Gleich geht’s weiter. Buzzer-Test erlaubt.'; }
     if (sc === 'clue' && S.clue) { const k = S.clue, cat = C.jeopardy[k.ci];
-      if (cat.type === 'schaetzen') { if (k.open && !k.reveal) { v.kind = 'number'; v.prompt = 'Eure Schätzung (eine pro Team)'; v.mine = k.est[p.team]?.v ?? null; } else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich dürft ihr schätzen …'; }
+      if (cat.type === 'rf') { if (k.open && !k.reveal) { v.kind = 'rf'; v.q = clueOf(k).q; v.mine = k.est[p.team]?.v ?? null; } else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich: richtig oder falsch?'; }
+      else if (cat.type === 'schaetzen') { if (k.open && !k.reveal) { v.kind = 'number'; v.prompt = 'Eure Schätzung (eine pro Team)'; v.mine = k.est[p.team]?.v ?? null; } else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich dürft ihr schätzen …'; }
       else if (k.buzz) v.msg = `🔔 ${k.buzz.name} war am schnellsten!`;
       else if (k.open) { v.kind = 'buzz'; v.locked = k.locked.includes(p.team); v.msg = v.locked ? 'Dein Team ist bei dieser Frage raus.' : 'Jetzt buzzern!'; }
       else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich geht der Buzzer auf …'; }
@@ -730,7 +741,7 @@ function startTV() {
   // ---- Spiellogik ----
   function buzz(p) {
     if (S.screen === 'lobby' || S.screen === 'board') { S.flash = { name: p.name, team: p.team, at: Date.now() }; SND.buzz(p.team); setTimeout(render, 2000); return sync(); }
-    if (S.screen === 'clue') { const k = S.clue; if (!k || !k.open || k.buzz || k.locked.includes(p.team) || C.jeopardy[k.ci].type === 'schaetzen') return;
+    if (S.screen === 'clue') { const k = S.clue; if (!k || !k.open || k.buzz || k.locked.includes(p.team) || ['schaetzen', 'rf'].includes(C.jeopardy[k.ci].type)) return;
       k.buzz = { name: p.name, team: p.team }; k.open = false; k.result = null; stopSong(); SND.buzz(p.team); return sync(); }
     if (S.screen === 'mix') { const x = S.mix; if (!x.run || x.buzz || x.reveal || x.locked.includes(p.team)) return;
       x.el = Date.now() - x.t0; x.run = false; x.buzz = { name: p.name, team: p.team, v: mixVal(C, x.el) }; x.last = null; SND.buzz(p.team); return sync(); }
@@ -738,6 +749,7 @@ function startTV() {
   }
   function playerAction(cid, p, m) {
     if (m.t === 'buzz') return buzz(p);
+    if (m.t === 'rf' && S.screen === 'clue' && S.clue?.open && !S.clue.reveal && C.jeopardy[S.clue.ci].type === 'rf' && (m.v === 'richtig' || m.v === 'falsch')) { S.clue.est[p.team] = { v: m.v, by: p.name }; return sync(); }
     if (m.t === 'num' && S.screen === 'clue' && S.clue?.open && !S.clue.reveal) { const v = Number(String(m.v).replace(',', '.')); if (!isFinite(v)) return; S.clue.est[p.team] = { v, by: p.name }; return sync(); }
     if ((m.t === 'dpts' || m.t === 'dundo' || m.t === 'dclr' || m.t === 'dall') && S.screen === 'zeich' && S.zeich.running && cid === S.zeich.drawer && m.ti === S.zeich.ep) return drawAdd(m);
     if (m.t === 'mow' && S.screen === 'mow' && S.mow.open && !S.mow.reveal && (m.v === 'mehr' || m.v === 'weniger')) { S.mow.votes[cid] = m.v; return sync(); }
@@ -763,6 +775,7 @@ function startTV() {
       case 'reveal': { if (!k) return; const cat = C.jeopardy[k.ci], cl = clueOf(k); k.reveal = true; k.open = false; k.buzz = null; S.used[k.ci + '-' + k.i] = true;
         if (cat.type === 'schaetzen' && !k.win) { const target = Number(cl.n); const d = [0,1].map(t => k.est[t] ? Math.abs(k.est[t].v - target) : Infinity); const best = Math.min(...d);
           k.win = best === Infinity ? [] : [0,1].filter(t => d[t] === best); k.win.forEach(t => S.scores[t] += cl.v); if (k.win.length) SND.right(); }
+        if (cat.type === 'rf' && !k.win) { k.win = [0,1].filter(t => k.est[t]?.v === cl.r); k.win.forEach(t => S.scores[t] += cl.v); k.win.length ? SND.right() : SND.wrong(); }
         break; }
       case 'back': if (k) S.used[k.ci + '-' + k.i] = true; stopSong(); S.clue = null; S.screen = 'board'; break;
       case 'play': if (k) playSong(clueOf(k)); return;
@@ -852,8 +865,12 @@ function startTV() {
       const k = S.clue; if (!k) return ''; const cat = C.jeopardy[k.ci], cl = clueOf(k); let body, st = '';
       if (cat.type === 'song') body = `<div class="q">🎵 ${esc(cl.q || 'Welches Lied ist das?')}</div>${songPlaying ? '<div class="eq"><i></i><i></i><i></i><i></i></div>' : ''}`;
       else if (cat.type === 'emoji') body = `<div class="q emoji">${esc(cl.q)}</div>`;
+      else if (cat.type === 'bild') { const im = PICS[cl.img]; body = (im instanceof Image ? `<div class="kpic"><img alt="" src="${im.src}"></div>` : `<div class="sub">${im === 'loading' ? 'Foto wird geladen …' : 'Kein Foto gefunden. Im Fragen-Editor auf diesem Laptop hochladen.'}</div>`) + `<div class="q sm">${esc(cl.q || 'Was ist das?')}</div>`; }
       else body = `<div class="q">${esc(cl.q)}</div>`;
-      if (cat.type === 'schaetzen') {
+      if (cat.type === 'rf') {
+        st = `<div class="est">${[0,1].map(t => { const e = k.est[t]; return `<div class="estbox" style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${k.reveal ? (e ? (e.v === 'richtig' ? '✓ Richtig' : '✕ Falsch') : '–') : (e ? '✓ getippt' : '…')}</b>${k.reveal && k.win && k.win.includes(t) ? `<em>+${cl.v}</em>` : ''}</div>`; }).join('')}</div>`;
+        if (k.open && !k.reveal) st += '<div class="hint pulse">Richtig oder falsch? Tippt es ins Handy!</div>';
+      } else if (cat.type === 'schaetzen') {
         st = `<div class="est">${[0,1].map(t => { const e = k.est[t]; return `<div class="estbox" style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${k.reveal ? (e ? esc(fmt(e.v)) : '–') : (e ? '✓ getippt' : '…')}</b>${k.reveal && k.win && k.win.includes(t) ? `<em>+${cl.v}</em>` : ''}</div>`; }).join('')}</div>`;
         if (k.open && !k.reveal) st += '<div class="hint pulse">Tippt eure Schätzung ins Handy!</div>';
       } else {
@@ -861,7 +878,7 @@ function startTV() {
         else if (k.open) st = '<div class="hint pulse">Buzzer offen!</div>';
         if (k.result) st += `<div class="res ${k.result.ok ? 'ok' : 'no'}">${k.result.ok ? 'Richtig! +' + cl.v + ' für ' + esc(teamName(k.result.team)) : 'Leider falsch, ' + esc(teamName(k.result.team)) + ' ist raus'}</div>`;
       }
-      return `<section class="clue"><div class="clue-head">${esc(cat.name)} · ${cl.v}</div>${body}${st}${k.reveal ? `<div class="answer">${esc(cl.a)}</div>` : ''}</section>`;
+      return `<section class="clue"><div class="clue-head">${esc(cat.name)} · ${cl.v}</div>${body}${st}${k.reveal ? (cat.type === 'rf' ? `<div class="rfa ${cl.r === 'richtig' ? 'r' : 'f'}">${cl.r === 'richtig' ? '✓ Richtig!' : '✕ Falsch!'}</div>${cl.a ? `<div class="answer">${esc(cl.a)}</div>` : ''}` : `<div class="answer">${esc(cl.a)}</div>`) : ''}</section>`;
     },
     duell: () => {
       const d = S.duell, Qd = C.duell[d.idx]; if (!Qd) return '<section class="center"><h2>Keine Duell-Fragen angelegt</h2></section>';
@@ -950,7 +967,7 @@ function startTV() {
   // ---- Bilder für „Wer steckt drin?“: von grob verpixelt bis scharf ----
   const PICS = {}; let mixCv = null, mixCols = -1; const mixOff = document.createElement('canvas');
   function loadPics() {
-    for (const id of C.mix.items.flatMap(mixIds)) { if (PICS[id]) continue; PICS[id] = 'loading';
+    for (const id of allImgIds(C)) { if (PICS[id]) continue; PICS[id] = 'loading';
       IMG.get(id).then(b => { if (!b) { PICS[id] = 'missing'; lastHTML = ''; return render(); } const im = new Image(); im.onload = () => { PICS[id] = im; lastHTML = ''; render(); }; im.onerror = () => { PICS[id] = 'missing'; }; im.src = URL.createObjectURL(b); })
         .catch(() => { PICS[id] = 'missing'; }); }
   }
@@ -1098,6 +1115,9 @@ function startPlayer() {
       else if (v.kind === 'mow') body = `<p class="pmsg">${esc(v.q)}</p><p class="pmsg">Mehr oder weniger als <b>${esc(v.ref)}</b>?</p>
           <div class="mow2"><button class="${v.mine === 'mehr' ? 'on' : ''}" data-act="mow" data-v="mehr">↑<br>Mehr</button><button class="${v.mine === 'weniger' ? 'on' : ''}" data-act="mow" data-v="weniger">↓<br>Weniger</button></div>
           <p class="note">${v.mine ? 'Getippt. Du kannst noch ändern.' : 'Jede Stimme zählt, die Mehrheit im Team entscheidet.'}</p>`;
+      else if (v.kind === 'rf') body = `<p class="pmsg">${esc(v.q)}</p>
+          <div class="mow2"><button class="${v.mine === 'richtig' ? 'on' : ''}" data-act="rf" data-v="richtig">✓<br>Richtig</button><button class="${v.mine === 'falsch' ? 'on' : ''}" data-act="rf" data-v="falsch">✕<br>Falsch</button></div>
+          <p class="note">${v.mine ? 'Getippt. Ihr könnt noch ändern.' : 'Eine Antwort pro Team, die letzte zählt. Kurz absprechen!'}</p>`;
       else if (v.kind === 'wer') body = `<p class="pmsg">${esc(v.q)}</p>${v.sub ? `<p class="note">${esc(v.sub)}</p>` : ''}
           <div class="wpick">${v.list.map(x => `<button class="${v.mine === x.id ? 'on' : ''}" style="--tc:${TEAMC[x.team] || 'var(--gold)'}" data-act="${v.act || 'wer'}" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
           <p class="note">${v.mine ? 'Gewählt. Du kannst noch ändern.' : esc(v.note || 'Wähle eine Person, auch dich selbst. Nicht absprechen!')}</p>`;
@@ -1140,6 +1160,7 @@ function startPlayer() {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'chg') { editing = true; render(); }
+    if (b.dataset.act === 'rf') { net.send({ t: 'rf', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'aw') { net.send({ t: 'aw', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'wer') { net.send({ t: 'wer', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
     if (b.dataset.act === 'mow') { net.send({ t: 'mow', v: b.dataset.v }); try { navigator.vibrate?.(30); } catch (x) {} }
@@ -1190,12 +1211,14 @@ function startMod() {
 function startEditor() {
   let C = loadContent(), TAB = 'allg', t0 = 0;
   const fld = (label, path, val, type = 'text', extra = '') => `<label class="fld">${esc(label)}<input type="${type}" data-p="${path}" value="${esc(val)}" ${extra}></label>`;
-  const qLabel = { normal: 'Frage', emoji: 'Emojis', schaetzen: 'Frage', song: 'Hinweis auf dem TV (optional)' };
-  const aLabel = { normal: 'Antwort', emoji: 'Lösung', schaetzen: 'Antwort (Text)', song: 'Lied – Interpret' };
+  const qLabel = { normal: 'Frage', emoji: 'Emojis', schaetzen: 'Frage', song: 'Hinweis auf dem TV (optional)', bild: 'Frage unter dem Foto', rf: 'Behauptung' };
+  const aLabel = { normal: 'Antwort', emoji: 'Lösung', schaetzen: 'Antwort (Text)', song: 'Lied – Interpret', bild: 'Lösung', rf: 'Erklärung bei der Auflösung' };
   function clueRow(cat, ci, cl, i) {
     const p = `jeopardy.${ci}.clues.${i}`;
     let h = `<div class="clr">${fld('Punkte', p + '.v', cl.v, 'number')}${fld(qLabel[cat.type], p + '.q', cl.q)}${fld(aLabel[cat.type], p + '.a', cl.a)}`;
     if (cat.type === 'song') h += `<div class="wide">${fld('YouTube-Link', p + '.yt', cl.yt, 'url', 'placeholder="https://www.youtube.com/watch?v=…"')}${fld('Start (Sek.)', p + '.start', cl.start, 'number')}${fld('Dauer (Sek.)', p + '.dur', cl.dur, 'number')}</div>`;
+    if (cat.type === 'rf') h += `<div class="wide"><label class="fld">Lösung<select data-p="${p}.r"><option value="richtig" ${cl.r === 'richtig' ? 'selected' : ''}>✓ Richtig</option><option value="falsch" ${cl.r === 'falsch' ? 'selected' : ''}>✕ Falsch</option></select></label></div>`;
+    if (cat.type === 'bild') h += `<div class="wide mixface" style="display:flex"><div class="mixthumb" data-img="${esc(cl.img)}">${cl.img ? 'lädt …' : 'Kein Foto'}</div><label class="btn">${cl.img ? 'Anderes Foto' : 'Foto wählen'}<input type="file" accept="image/*" data-jfile="${ci}.${i}" hidden></label></div>`;
     if (cat.type === 'schaetzen') h += `<div class="wide">${fld('Richtige Zahl (für die Auswertung)', p + '.n', cl.n, 'number', 'step="any"')}</div>`;
     return h + '</div>';
   }
@@ -1207,7 +1230,7 @@ function startEditor() {
       <p class="note">Das Pantomime-Video endet immer genau mit der Rundenzeit. Fehlt eine Datei, läuft die Show ohne Video weiter.</p>
       <p class="note">Alles wird automatisch in diesem Browser gespeichert. Öffnest du die Show am Abend auf einem anderen Gerät: hier „Datei herunterladen“ und dort „Datei laden“.</p></div>`;
     if (TAB === 'jeo') b = C.jeopardy.map((cat, ci) => `<div class="box"><div class="grid2">${fld('Kategorie ' + (ci + 1), `jeopardy.${ci}.name`, cat.name)}<label class="fld">Art der Kategorie<select data-p="jeopardy.${ci}.type" data-rerender="1">${TYPES.map(([k, l]) => `<option value="${k}" ${cat.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-      ${cat.type === 'song' ? '<p class="note">YouTube-Link einfügen und die Startsekunde wählen (z. B. 0 fürs Intro). Ohne Link spielst du das Lied selbst ab.</p>' : ''}${cat.type === 'schaetzen' ? '<p class="note">Beide Teams tippen eine Zahl, das nähere Team bekommt die Punkte automatisch.</p>' : ''}
+      ${cat.type === 'song' ? '<p class="note">YouTube-Link einfügen und die Startsekunde wählen (z. B. 0 fürs Intro). Ohne Link spielst du das Lied selbst ab.</p>' : ''}${cat.type === 'schaetzen' ? '<p class="note">Beide Teams tippen eine Zahl, das nähere Team bekommt die Punkte automatisch.</p>' : ''}${cat.type === 'rf' ? '<p class="note">Beide Teams tippen am Handy „richtig“ oder „falsch“. Jedes Team mit der richtigen Lösung bekommt die Punkte automatisch.</p>' : ''}${cat.type === 'bild' ? '<p class="note">Pro Feld ein Foto hochladen (z. B. ein Ort aus euren Ferien). Die Fotos bleiben nur in diesem Browser, nicht im Internet. Gebuzzert wird wie bei normalen Fragen.</p>' : ''}
       ${cat.clues.map((cl, i) => i < rowsOf(C).length ? clueRow(cat, ci, cl, i) : '').join('')}</div>`).join('');
     if (TAB === 'duell') b = `<div class="box"><div class="grid2">${fld('Punkte-Faktor (2 = alle Antwortpunkte doppelt)', 'duellX', C.duellX, 'number', 'min="1" step="0.5"')}</div></div>` + C.duell.map((d, k) => `<div class="box"><h3>Frage ${k + 1}</h3>${fld('Frage', `duell.${k}.q`, d.q)}
       <label class="fld">Antworten, eine pro Zeile: Antwort ; Punkte (die häufigste zuerst)<textarea data-p="duell.${k}.a" data-kind="answers">${esc(d.a.map(a => a.t + ' ; ' + a.p).join('\n'))}</textarea></label>
@@ -1271,7 +1294,7 @@ function startEditor() {
     if (a === 'madd') { C.mix.items.push({ a: '', b: '', img: '', ia: '', ib: '' }); save(); render(); }
     if (a === 'mdel' && confirm('Dieses Bild löschen?')) { const [it] = C.mix.items.splice(Number(b.dataset.k), 1); if (it) mixIds(it).forEach(id => IMG.del(id).catch(() => {})); save(); render(); }
     if (a === 'dl') (async () => { const out = clone(C); out._bilder = {};
-      for (const id of C.mix.items.flatMap(mixIds)) { const bl = await IMG.get(id).catch(() => null); if (bl) out._bilder[id] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(bl); }); }
+      for (const id of allImgIds(C)) { const bl = await IMG.get(id).catch(() => null); if (bl) out._bilder[id] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(bl); }); }
       const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'gameshow-fragen.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); })();
     if (a === 'ul') $('#file').click();
   });
@@ -1288,6 +1311,11 @@ function startEditor() {
     cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
     return new Promise(r => cv.toBlob(r, 'image/jpeg', .88));
   }
+  document.addEventListener('change', e => {
+    const j = e.target.dataset?.jfile; if (j == null || !e.target.files[0]) return; const [ci, i] = j.split('.').map(Number), cl = C.jeopardy[ci]?.clues[i]; if (!cl) return;
+    shrink(e.target.files[0]).then(async bl => { const id = 'j' + uid() + uid(); await IMG.put(id, bl); if (cl.img) IMG.del(cl.img).catch(() => {}); cl.img = id; save(); render(); })
+      .catch(() => alert('Dieses Foto konnte nicht gelesen werden. Bitte als JPG oder PNG speichern und nochmal versuchen.'));
+  });
   document.addEventListener('change', e => {
     const k = e.target.dataset?.mixfile; if (k == null || !e.target.files[0]) return; const it = C.mix.items[Number(k)], slot = e.target.dataset.slot; if (!it) return;
     shrink(e.target.files[0]).then(async bl => { const id = 'm' + uid() + uid(); await IMG.put(id, bl); if (it[slot]) IMG.del(it[slot]).catch(() => {}); it[slot] = id; save(); render(); })
