@@ -265,7 +265,7 @@ let SEND = () => {};
 const DEFAULT = {
   teams: [{ name: 'Team Afronation' }, { name: 'Team Pantex' }],
   pin: '2412',
-  ver: 5,
+  ver: 6,
   rows: 4,
   duellX: 2,
   jeopardy: [
@@ -302,12 +302,12 @@ const DEFAULT = {
     { q: 'Nenne etwas, das man ins Fondue tunkt.', a: [{t:'Brot',p:45},{t:'Kartoffeln',p:18},{t:'Fleisch',p:12},{t:'Gemüse',p:10},{t:'Obst',p:8},{t:'Essiggurken',p:4}] },
   ],
   panto: { sec: 60, pts: 200, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
-  mix: { sec: 30, pts: 800, items: [] },
+  mix: { sec: 30, pts: 400, items: [] },
   zeich: { sec: 90, pts: 200, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
-  td: { tries: 2, pts: 400 },
+  td: { tries: 2, pts: 600 },
   rad: { items: [] },
-  bau: { sec: 60, pts: 400 },
-  tee: { n: 10, pts: 200, rounds: 3 },
+  bau: { sec: 60, pts: 600 },
+  tee: { n: 10, pts: 300, rounds: 3 },
   awards: [
     { t: 'VAR Award', d: 'Hat jede Entscheidung des Moderators angezweifelt', fix: '', cnt: false },
     { t: 'Oscar Award', d: 'Dramatischste Reaktion auf eine Niederlage', fix: '', cnt: true },
@@ -385,7 +385,9 @@ function normalize(c) {
     out.jeopardy = out.jeopardy.map(cat => OLD[cat.name] && cat.type === 'normal' && cat.clues.map(x => x.q).join('|') === OLD[cat.name] ? normalize({ ver: 4, jeopardy: [d.jeopardy.find(x => x.type === NEW[cat.name])] }).jeopardy[0] : cat);
   }
   if (!(Number(c.ver) >= 5) && out.media.panto === 'pantomime.mp4') out.media = { ...out.media, panto: d.media.panto };
-  out.ver = 5;
+  // Punkte neu gewichtet (nach der Generalprobe): nur Werte ändern, die noch dem alten Standard entsprechen
+  if (!(Number(c.ver) >= 6)) Object.entries({ mix: 800, td: 400, bau: 400, tee: 200 }).forEach(([k, old]) => { if (Number(out[k].pts) === old) out[k] = { ...out[k], pts: d[k].pts }; });
+  out.ver = 6;
   return out;
 }
 const loadContent = () => normalize(LS.get('wgs-content', null));
