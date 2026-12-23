@@ -128,6 +128,10 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .tdf{position:relative;height:12vh;border-radius:.6vw;background:repeating-linear-gradient(90deg,#1f7a44 0 5%,#1a6b3b 5% 10%);margin:0 2.5vw 3vh 1vw}.tdf .ln{position:absolute;top:0;bottom:0;width:.15vw;background:#ffffff66}.tdf .ln span{position:absolute;top:100%;left:0;transform:translateX(-50%);font-size:1.1vw;font-weight:800;white-space:nowrap;padding-top:.4vh}.tdf .ln.z{width:.5vw;margin-left:-.25vw;background:var(--gold)}
 .tdb{position:absolute;top:50%;font-size:5.4vh;line-height:1;transform:translate(-50%,-50%);opacity:.45}.tdb.best{opacity:1;z-index:1;filter:drop-shadow(0 0 1vw #ffd76a)}.tdb.new{animation:tdgo 1.4s cubic-bezier(.2,.7,.3,1) both}@keyframes tdgo{0%{left:0}100%{left:var(--x)}}
 .tdt{display:flex;gap:1.4vw;font-size:1.3vw;font-weight:800;justify-content:center;min-height:1.6em}
+.radw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4vw;align-items:center;width:100%}.radbox{position:relative;width:70vh;height:70vh}.radbox::after{content:"";position:absolute;left:50%;top:-1.6vh;margin-left:-2.4vh;border:2.4vh solid transparent;border-top:5vh solid var(--cream);border-bottom:0;filter:drop-shadow(0 .4vh .5vh #000a)}
+.radbox svg{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 1vh var(--gold),0 1vh 5vh #000a;transform:rotate(var(--to))}.radbox svg.spin{animation:radgo 6s cubic-bezier(.12,.72,.12,1) both}@keyframes radgo{from{transform:rotate(var(--from))}to{transform:rotate(var(--to))}}
+.radr{display:grid;gap:3vh;text-align:left}.radr h2{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.4vw;line-height:1.1;margin:0}.radres{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.6vw;line-height:1.15;color:var(--gold);overflow-wrap:anywhere;animation:radpop .6s both}@keyframes radpop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
+.radh{font-size:1.4vw;font-weight:700;opacity:.8}
 .baus{display:grid;grid-template-columns:1fr 1fr;gap:2vw;width:100%}.bauc{border:.3vw solid var(--tc);border-radius:1.2vw;background:#00000055;padding:1.4vh 1.4vw;display:grid;grid-template-rows:auto 37vh auto;justify-items:center;gap:.8vh;opacity:.7}.bauc.on{opacity:1;box-shadow:0 0 2.5vw var(--tc)}
 .bauc .who{font-weight:900;font-size:1.5vw}.bauc .who b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.2vw;margin-left:.6vw}.bauc .num{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.4vw;line-height:1.1;color:var(--gold)}.bauc.fall .num{color:var(--no)}
 .tree{align-self:end;display:grid;justify-items:center;line-height:1}.tree .star{font-size:3vh;height:3.6vh}.tree div{display:flex;gap:calc(var(--h)*.12)}
@@ -301,6 +305,7 @@ const DEFAULT = {
   mix: { sec: 30, pts: 800, items: [] },
   zeich: { sec: 90, pts: 200, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
   td: { tries: 2, pts: 400 },
+  rad: { items: [] },
   bau: { sec: 60, pts: 400 },
   tee: { n: 10, pts: 200, rounds: 3 },
   awards: [
@@ -347,6 +352,7 @@ function normalize(c) {
   if (!Array.isArray(out.zeich.terms)) out.zeich.terms = d.zeich.terms;
   out.td = { ...d.td, ...(c.td || {}) };
   out.td.tries = Math.min(4, Math.max(1, Math.round(Number(out.td.tries)) || d.td.tries));
+  out.rad = { items: (Array.isArray(c.rad?.items) ? c.rad.items : d.rad.items).map(x => String(x ?? '').trim()).filter(Boolean) };
   out.bau = { ...d.bau, ...(c.bau || {}) };
   out.bau.sec = Math.max(5, Number(out.bau.sec) || d.bau.sec);
   out.tee = { ...d.tee, ...(c.tee || {}) };
@@ -514,6 +520,8 @@ const SND = {
   drum: () => { for (let i = 0; i < 22; i++) tone(90 + (i % 2) * 12, .07, 'triangle', .12 + i * .008, i * .075); },
   fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i < 3 ? .14 : .5, 'triangle', .22, i * .13)); },
   crash: () => { [420, 260, 330, 180, 240, 110].forEach((f, i) => tone(f, .12, 'square', .13, i * .07)); },
+  spin: ms => { for (let t = 0, st = .05; t < ms / 1000 - .25; t += st, st *= 1.075) tone(900, .03, 'square', .09, t); },
+  womp: () => { [311, 294, 277].forEach((f, i) => tone(f, .28, 'sawtooth', .13, i * .32)); tone(262, .9, 'sawtooth', .14, .96); },
   puff: () => { tone(210, .16, 'sine', .25); tone(120, .28, 'sine', .22, .06); },
   plop: () => { tone(330, .09, 'sine', .3); tone(720, .16, 'sine', .3, .07); },
   end: () => { [523, 392, 262].forEach((f, i) => tone(f, .35, 'triangle', .25, i * .22)); }
@@ -522,11 +530,14 @@ const SND = {
 // ======================= Moderator-Panel (Handy & Laptop) =======================
 const dPts = (C, a) => a.p * (Number(C.duellX) || 1);
 function duellPot(S, C) { const Q = C.duell[S.duell.idx]; if (!Q) return 0; return Q.a.reduce((s, a, k) => s + (S.duell.rev[k] === 'p' ? dPts(C, a) : 0), 0); }
-const NAV = [['lobby','Lobby'],['board','Brett'],['td','Touchdown'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['bau','Treestack'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger'],['aw','Awards']];
+const NAV = [['lobby','Lobby'],['board','Brett'],['td','Touchdown'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['bau','Treestack'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger'],['rad','Bestrafung'],['aw','Awards']];
 
 // Christmas-Touchdown: Versuche wechseln ab (1-2, 2-1, …); gibt Team des nächsten Versuchs zurück, -1 = alle fertig
 const tdTurn = (S, C) => { const x = S.td, n = x.log[0].length + x.log[1].length; if (n >= C.td.tries * 2) return -1; const r = Math.floor(n / 2); return (n + r) % 2; };
 const tdBest = (S, t) => Math.max(0, ...S.td.log[t].map(l => l.cm || 0));
+// Rad der Bestrafung: Verliererteam aus dem Punktestand, falls der Moderator nichts anderes wählt; -1 = Gleichstand
+const RADMS = 6000;
+const radTeam = S => S.rad.team ?? (S.scores[0] === S.scores[1] ? -1 : S.scores[0] < S.scores[1] ? 0 : 1);
 function modPanel(S, C) {
   let h = `<div class="mp-scores">${[0,1].map(t => `<div class="mps" style="--tc:${TEAMC[t]}"><span>${esc(tn(C,t))}</span><b>${S.scores[t]}</b><div class="mpsb"><button data-cmd="${A({c:'score',team:t,d:-100})}">−100</button><button data-cmd="${A({c:'score',team:t,d:100})}">+100</button></div></div>`).join('')}</div>
   <nav class="mp-nav">${NAV.map(([k,l]) => `<button class="${S.screen === k || (k === 'board' && S.screen === 'clue') ? 'on' : ''}" data-cmd="${A({c:'go',screen:k})}">${l}</button>`).join('')}</nav>
@@ -550,9 +561,9 @@ const MP = {
       h += `<div class="mp-card">${[0,1].map(t => `<div><b style="color:${TEAMC[t]}">${esc(tn(C,t))}:</b> ${k.est[t] ? fmt(k.est[t].v) + ' <span class="note">(' + esc(k.est[t].by) + ')</span>' : '–'}</div>`).join('')}<div class="note">Richtig: ${esc(fmt(cl.n))}</div></div>`;
       if (!k.reveal) h += `<div class="row">${k.open ? '' : `<button class="b2" data-cmd="${A({c:'open'})}">Schätzungen freigeben</button>`}<button class="b1" data-cmd="${A({c:'reveal'})}">Auflösen &amp; Punkte vergeben</button></div>`;
     } else {
-      if (k.buzz) h += `<div class="row"><div class="mp-buzz" style="--tc:${TEAMC[k.buzz.team]}">🔔 ${esc(k.buzz.name)} (${esc(tn(C,k.buzz.team))})</div><button class="ok" data-cmd="${A({c:'right'})}">✓ Richtig +${cl.v}</button><button class="no" data-cmd="${A({c:'wrong'})}">✕ Falsch</button></div>`;
-      else if (!k.reveal) h += `<div class="row"><button class="b2" data-cmd="${A({c:'open'})}" ${k.open ? 'disabled' : ''}>${k.open ? 'Buzzer ist offen …' : (k.locked.length ? 'Buzzer für das andere Team öffnen' : 'Buzzer freigeben')}</button></div>`;
-      if (k.locked.length) h += `<p class="note">Raus bei dieser Frage: ${k.locked.map(t => esc(tn(C,t))).join(', ')}</p>`;
+      if (k.buzz) h += `<div class="row"><div class="mp-buzz" style="--tc:${TEAMC[k.buzz.team]}">🔔 ${esc(k.buzz.name)} (${esc(tn(C,k.buzz.team))})</div>${k.result ? '' : `<button class="ok" data-cmd="${A({c:'right'})}">✓ Richtig +${cl.v}</button><button class="no" data-cmd="${A({c:'wrong'})}">✕ Falsch (+${cl.v} für ${esc(tn(C,1 - k.buzz.team))})</button>`}</div>`;
+      else if (!k.reveal) h += `<div class="row"><button class="b2" data-cmd="${A({c:'open'})}" ${k.open ? 'disabled' : ''}>${k.open ? 'Buzzer ist offen …' : 'Buzzer freigeben'}</button></div>`;
+      if (k.result) h += `<p class="note">${k.result.ok ? 'Richtig' : 'Falsch'}: +${cl.v} für ${esc(tn(C, k.result.ok ? k.result.team : 1 - k.result.team))}.</p>`;
       if (!k.reveal) h += `<div class="row"><button data-cmd="${A({c:'reveal'})}">Antwort auf dem TV zeigen</button></div>`;
     }
     return h + `<div class="row"><button class="b1" data-cmd="${A({c:'back'})}">← Zurück zum Brett</button></div>`;
@@ -672,7 +683,16 @@ const MP = {
     ${[0,1].map(t => `<div class="mp-fin" style="--tc:${TEAMC[t]}"><div><b>${esc(tn(C,t))}</b> · Punkte ${S.scores[t]} · Einsatz: ${f.bets[t] ?? '–'}</div><div>Antwort: ${esc(f.answers[t] ?? '–')}</div>${f.phase === 'reveal' ? (f.judged[t] == null ? `<div class="row"><button class="ok" data-cmd="${A({c:'fjudge',team:t,ok:true})}">✓ Richtig</button><button class="no" data-cmd="${A({c:'fjudge',team:t,ok:false})}">✕ Falsch</button></div>` : `<div class="note">→ ${f.judged[t] ? 'richtig' : 'falsch'} gewertet</div>`) : ''}</div>`).join('')}
     ${f.phase === 'reveal' ? `<div class="row"><button class="b2" data-cmd="${A({c:'go',screen:'sieger'})}">Sieger zeigen 🏆</button></div>` : ''}`;
   },
-  sieger: () => `<p class="note">Der Fernseher zeigt das Siegerteam.</p><div class="row"><button class="b2" data-cmd="${A({c:'go',screen:'aw'})}">Weiter zu den Awards 🏅</button></div>`,
+  sieger: () => `<p class="note">Der Fernseher zeigt das Siegerteam.</p><div class="row"><button class="b2" data-cmd="${A({c:'go',screen:'rad'})}">Rad der Bestrafung 🎡</button><button data-cmd="${A({c:'go',screen:'aw'})}">Direkt zu den Awards 🏅</button></div>`,
+  rad: (S, C) => {
+    const x = S.rad, t = radTeam(S), items = C.rad.items, weiter = `<div class="row"><button class="${x.win ? 'b1' : ''}" data-cmd="${A({c:'go',screen:'aw'})}" ${x.busy ? 'disabled' : ''}>Weiter zu den Awards 🏅</button></div>`;
+    if (!items.length) return '<p class="note">Noch keine Bestrafungen eingetragen. Im Fragen-Editor unter „Bestrafung“ hinzufügen (auf dem Show-Laptop).</p>' + weiter;
+    return `<div class="mp-k">Wer wird bestraft?</div><div class="row">${[0,1].map(k => `<button class="${t === k ? 'on' : ''}" data-cmd="${A({c:'radt',team:k})}" ${x.busy ? 'disabled' : ''}>${esc(tn(C,k))}</button>`).join('')}</div>
+      ${t < 0 ? '<p class="note">Gleichstand! Tippe an, welches Team drehen muss.</p>' : ''}
+      ${x.busy ? '<div class="mp-term">Das Rad dreht sich …</div>' : x.win ? `<div class="mp-card"><div class="mp-k">Bestrafung</div><div class="mp-q">${esc(x.win)}</div></div>` : ''}
+      <div class="row"><button class="b2" data-cmd="${A({c:'radgo'})}" ${x.busy || t < 0 ? 'disabled' : ''}>${x.win ? 'Nochmal drehen 🎡' : 'Rad drehen 🎡'}</button></div>
+      <p class="note">${items.length} Bestrafungen auf dem Rad. Gezogene kommen nicht nochmal dran, bis alle durch sind.</p>${weiter}`;
+  },
   aw: (S, C) => {
     const a = S.aw, n = C.awards.length, it = C.awards[a.idx]; if (!it) return '<p class="note">Keine Awards angelegt (im Editor unter „Awards“).</p>';
     let h = `<div class="row"><button data-cmd="${A({c:'aq',idx:a.idx-1})}" ${a.idx <= 0 ? 'disabled' : ''}>← Award</button><span class="mp-k">Award ${a.idx+1} von ${n}</span><button data-cmd="${A({c:'aq',idx:a.idx+1})}" ${a.idx >= n - 1 ? 'disabled' : ''}>Award →</button></div>
@@ -696,15 +716,16 @@ function startTV() {
   const freshMix = idx => ({ idx, run: false, t0: 0, el: 0, buzz: null, locked: [], found: [null, null], mark: [false, false], reveal: false, last: null });
   const freshMow = idx => ({ idx, open: false, votes: {}, reveal: false, res: null });
   const freshTd = () => ({ log: [[], []], a: null, b: null, val: '', at: 0, last: -1, res: null });
+  const freshRad = () => ({ team: null, from: 0, to: 0, rt: 0, win: '', hist: [], done: [], busy: false });
   const freshBau = () => ({ t: 0, p: [null, null], c: [0, 0], st: ['', ''], at: [0, 0], sec: 0, running: false, endsAt: 0, res: null });
   const freshTee = () => ({ r: 0, p: [null, null], c: [null, null], at: [0, 0], used: [], res: null });
   const freshAw = idx => ({ idx, open: false, votes: {}, tie: null, win: null, max: 0, total: 0, rt: 0, sum: false });
   const freshWer = idx => ({ idx, open: false, votes: {}, reveal: false, res: null, rt: 0 });
-  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {}, zeich: { team: 0, drawer: null, running: false, endsAt: 0, ti: 0, ep: 0, round: 0, done: [] }, mow: freshMow(0), wer: freshWer(0), aw: freshAw(0), awDone: {}, tee: freshTee(), bau: freshBau(), td: freshTd(),
+  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {}, zeich: { team: 0, drawer: null, running: false, endsAt: 0, ti: 0, ep: 0, round: 0, done: [] }, mow: freshMow(0), wer: freshWer(0), aw: freshAw(0), awDone: {}, tee: freshTee(), bau: freshBau(), td: freshTd(), rad: freshRad(),
     panto: { team: 0, running: false, endsAt: 0, ti: 0, round: 0 },
     finale: { phase: 'intro', bets: {}, answers: {}, judged: {} }, flash: null });
   let S = LS.get('wgs-state', null) || freshState();
-  S = { ...freshState(), ...S };
+  S = { ...freshState(), ...S }; S.rad.busy = false;
   const CODE = TEST ? 'TEST' : (LS.get('wgs-code', null) || (() => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; LS.set('wgs-code', c); return c; })());
   const conns = new Map();
   let STATUS = 'connecting', drawerOpen = false, lastHTML = '', songPlaying = false;
@@ -771,7 +792,7 @@ function startTV() {
       if (cat.type === 'rf') { if (k.open && !k.reveal) { v.kind = 'rf'; v.q = clueOf(k).q; v.mine = k.est[p.team]?.v ?? null; } else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich: richtig oder falsch?'; }
       else if (cat.type === 'schaetzen') { if (k.open && !k.reveal) { v.kind = 'number'; v.prompt = 'Eure Schätzung (eine pro Team)'; v.mine = k.est[p.team]?.v ?? null; } else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich dürft ihr schätzen …'; }
       else if (k.buzz) v.msg = `🔔 ${k.buzz.name} war am schnellsten!`;
-      else if (k.open) { v.kind = 'buzz'; v.locked = k.locked.includes(p.team); v.msg = v.locked ? 'Dein Team ist bei dieser Frage raus.' : 'Jetzt buzzern!'; }
+      else if (k.open) { v.kind = 'buzz'; v.msg = 'Buzzern! Bei falscher Antwort gehen die Punkte ans andere Team.'; }
       else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich geht der Buzzer auf …'; }
     if (sc === 'duell') { const d = S.duell; if (d.open) { v.kind = 'buzz'; v.msg = 'Face-off: schnell sein!'; } else if (d.buzz) v.msg = `🔔 ${d.buzz.name} war am schnellsten!`; else v.msg = 'Familien-Duell: Antworten laut sagen.'; }
     if (sc === 'mix') { const x = S.mix;
@@ -805,7 +826,8 @@ function startTV() {
       else v.msg = f.phase === 'intro' ? 'Das Finale! Gleich setzt ihr Punkte.' : 'Auflösung auf dem Fernseher!'; }
     if (sc === 'intro') v.msg = 'Film ab! 🎬 Schaut auf den Fernseher';
     if (sc === 'panto') v.msg = S.panto.running ? (p.team === S.panto.team ? 'Raten, raten, raten!' : 'Die anderen sind dran. Psst!') : 'Pantomime';
-    if (sc === 'sieger') v.msg = 'Danke fürs Mitspielen! 🎄 Gleich gibt’s noch Awards.';
+    if (sc === 'sieger') v.msg = 'Danke fürs Mitspielen! 🎄 Gleich geht’s noch weiter.';
+    if (sc === 'rad') { const t = radTeam(S); v.msg = t < 0 ? 'Rad der Bestrafung 🎡' : p.team === t ? '🎡 Euer Team ist dran. Viel Glück …' : 'Zurücklehnen und genießen 😎'; }
     return v;
   }
   function sendTo(rec) {
@@ -817,7 +839,7 @@ function startTV() {
   // ---- Spiellogik ----
   function buzz(p) {
     if (S.screen === 'lobby' || S.screen === 'board') { S.flash = { name: p.name, team: p.team, at: Date.now() }; SND.buzz(p.team); setTimeout(render, 2000); return sync(); }
-    if (S.screen === 'clue') { const k = S.clue; if (!k || !k.open || k.buzz || k.locked.includes(p.team) || ['schaetzen', 'rf'].includes(C.jeopardy[k.ci].type)) return;
+    if (S.screen === 'clue') { const k = S.clue; if (!k || !k.open || k.buzz || ['schaetzen', 'rf'].includes(C.jeopardy[k.ci].type)) return;
       k.buzz = { name: p.name, team: p.team }; k.open = false; k.result = null; stopSong(); SND.buzz(p.team); return sync(); }
     if (S.screen === 'mix') { const x = S.mix; if (!x.run || x.buzz || x.reveal || x.locked.includes(p.team)) return;
       x.el = Date.now() - x.t0; x.run = false; x.buzz = { name: p.name, team: p.team, v: mixVal(C, x.el) }; x.last = null; SND.buzz(p.team); return sync(); }
@@ -844,10 +866,10 @@ function startTV() {
       // Verbundene Handys bleiben; wer fälschlich fliegt, meldet sich beim nächsten Verbinden von selbst wieder an
       case 'clean': { const on = online(); S.players = Object.fromEntries(Object.entries(S.players).filter(([c]) => on.has(c))); break; }
       case 'reset': stopSong(); S = freshState(S.players); break;
-      case 'pick': if (!C.jeopardy[m.ci]?.clues[m.i]) return; stopSong(); S.clue = { ci: m.ci, i: m.i, open: false, buzz: null, locked: [], est: {}, reveal: false, result: null, win: null }; S.screen = 'clue'; break;
+      case 'pick': if (!C.jeopardy[m.ci]?.clues[m.i]) return; stopSong(); S.clue = { ci: m.ci, i: m.i, open: true, buzz: null, est: {}, reveal: false, result: null, win: null }; S.screen = 'clue'; break;
       case 'open': if (!k || k.reveal) return; k.open = true; k.buzz = null; break;
-      case 'right': { if (!k?.buzz) return; const v = clueOf(k).v; S.scores[k.buzz.team] += v; k.result = { team: k.buzz.team, ok: true }; k.reveal = true; k.open = false; S.used[k.ci + '-' + k.i] = true; stopSong(); SND.right(); break; }
-      case 'wrong': { if (!k?.buzz) return; const t = k.buzz.team; if (!k.locked.includes(t)) k.locked.push(t); k.result = { team: t, ok: false }; k.buzz = null; k.open = false; SND.wrong(); break; }
+      case 'right': { if (!k?.buzz || k.result) return; const v = clueOf(k).v; S.scores[k.buzz.team] += v; k.result = { team: k.buzz.team, ok: true }; k.reveal = true; k.open = false; S.used[k.ci + '-' + k.i] = true; stopSong(); SND.right(); break; }
+      case 'wrong': { if (!k?.buzz || k.result) return; const t = k.buzz.team; S.scores[1 - t] += clueOf(k).v; k.result = { team: t, ok: false }; k.reveal = true; k.open = false; S.used[k.ci + '-' + k.i] = true; stopSong(); SND.wrong(); break; }
       case 'reveal': { if (!k) return; const cat = C.jeopardy[k.ci], cl = clueOf(k); k.reveal = true; k.open = false; k.buzz = null; S.used[k.ci + '-' + k.i] = true;
         if (cat.type === 'schaetzen' && !k.win) { const target = Number(cl.n); const d = [0,1].map(t => k.est[t] ? Math.abs(k.est[t].v - target) : Infinity); const best = Math.min(...d);
           k.win = best === Infinity ? [] : [0,1].filter(t => d[t] === best); k.win.forEach(t => S.scores[t] += cl.v); if (k.win.length) SND.right(); }
@@ -894,6 +916,12 @@ function startTV() {
       case 'tdundo': { const x = S.td, n = x.log[0].length + x.log[1].length; if (x.res || !n) return; const r = Math.floor((n - 1) / 2), t = (n - 1 + r) % 2, l = x.log[t].pop(); x.last = -1; tdFill(); if (S.players[l.a]) x.a = l.a; if (S.players[l.b]) x.b = l.b; break; }
       case 'tddone': { const x = S.td; if (x.res || tdTurn(S, C) >= 0) return; const pts = Number(C.td.pts) || 0, a = tdBest(S, 0), b = tdBest(S, 1);
         x.res = a === b ? (a ? [Math.round(pts / 2), Math.round(pts / 2)] : [0, 0]) : a > b ? [pts, 0] : [0, pts]; x.res.forEach((v, t) => S.scores[t] += v); x.res.some(Boolean) ? SND.fanfare() : SND.wrong(); break; }
+      case 'radt': if (S.rad.busy) return; S.rad.team = m.team ? 1 : 0; break;
+      case 'radgo': { const x = S.rad, items = C.rad.items, n = items.length; if (x.busy || !n || radTeam(S) < 0) return;
+        let free = items.map((_, i) => i).filter(i => !x.done.includes(items[i])); if (!free.length) { x.done = []; free = items.map((_, i) => i); }
+        const i = free[Math.floor(Math.random() * free.length)], seg = 360 / n, ziel = 360 - (i + .5 + (Math.random() - .5) * .7) * seg;
+        x.from = x.to % 360; x.to = x.from + 1800 + ((ziel - x.from) % 360 + 360) % 360; x.rt = Date.now(); x.win = items[i]; x.done.push(items[i]); x.hist.push({ t: radTeam(S), s: items[i] }); x.busy = true; SND.spin(RADMS);
+        setTimeout(() => { if (S.rad !== x) return; x.busy = false; if (S.screen === 'rad') SND.womp(); sync(); }, RADMS); break; }
       case 'bteam': { const x = S.bau; if (x.running || x.res) return; x.t = m.team ? 1 : 0; break; }
       case 'bpick': { const x = S.bau; if (x.running || x.res || S.players[m.cid]?.team !== x.t) return; x.p[x.t] = m.cid; break; }
       case 'bstart': { const x = S.bau; if (x.running || x.res || x.st[x.t]) return; x.c[x.t] = 0; x.running = true; x.endsAt = Date.now() + (x.sec || C.bau.sec) * 1000; break; }
@@ -974,7 +1002,7 @@ function startTV() {
       } else {
         if (k.buzz) st = `<div class="buzzer-win" style="--tc:${TEAMC[k.buzz.team]}">🔔 ${esc(k.buzz.name)}<small>${esc(teamName(k.buzz.team))}</small></div>`;
         else if (k.open) st = '<div class="hint pulse">Buzzer offen!</div>';
-        if (k.result) st += `<div class="res ${k.result.ok ? 'ok' : 'no'}">${k.result.ok ? 'Richtig! +' + cl.v + ' für ' + esc(teamName(k.result.team)) : 'Leider falsch, ' + esc(teamName(k.result.team)) + ' ist raus'}</div>`;
+        if (k.result) st += `<div class="res ${k.result.ok ? 'ok' : 'no'}">${k.result.ok ? 'Richtig! +' + cl.v + ' für ' + esc(teamName(k.result.team)) : 'Leider falsch! +' + cl.v + ' für ' + esc(teamName(1 - k.result.team))}</div>`;
       }
       return `<section class="clue"><div class="clue-head">${esc(cat.name)} · ${cl.v}</div>${body}${st}${k.reveal ? (cat.type === 'rf' ? `<div class="rfa ${cl.r === 'richtig' ? 'r' : 'f'}">${cl.r === 'richtig' ? '✓ Richtig!' : '✕ Falsch!'}</div>${cl.a ? `<div class="answer">${esc(cl.a)}</div>` : ''}` : `<div class="answer">${esc(cl.a)}</div>`) : ''}</section>`;
     },
@@ -1038,6 +1066,17 @@ function startTV() {
       const foot = x.res ? `<div class="res ${x.res.some(Boolean) ? 'ok' : 'no'}">${w >= 0 ? `Touchdown! ${esc(teamName(w))} gewinnt! +${x.res[w]}` : x.res[0] ? `Gleichstand! +${x.res[0]} für beide` : 'Diesmal gibt es keine Punkte!'}</div>`
         : `<div class="hint pulse">${on < 0 ? 'Und gewonnen hat …' : `${esc(teamName(on))} ist dran!`}</div>`;
       return `<section class="center full" style="gap:1.3vh"><div class="clue-head">🏈 Christmas-Touchdown</div><div class="sub">So weit wie möglich ablegen, ohne die Markierung zu übertreten!</div><div class="tds">${lane(0)}${lane(1)}</div>${foot}</section>`;
+    },
+    rad: () => {
+      const x = S.rad, t = radTeam(S), items = C.rad.items, n = items.length; if (!n) return '<section class="center"><h2>Rad der Bestrafung 🎡</h2><div class="sub">Noch keine Bestrafungen eingetragen.</div></section>';
+      const cols = ['#d62f3b', '#1f8a55', '#f4c64e', '#2d7fb8', '#fff7e8'], seg = 360 / n, pt = (a, r) => { const w = (a - 90) * Math.PI / 180; return (50 + r * Math.cos(w)).toFixed(3) + ' ' + (50 + r * Math.sin(w)).toFixed(3); };
+      const parts = items.map((s, i) => { const ci = i === n - 1 && n > 1 && n % 5 === 1 ? 2 : i % 5, col = cols[ci], tx = [...s].length > 26 ? [...s].slice(0, 25).join('') + '…' : s, fs = Math.min(5, 36 / Math.max(1, [...tx].length * .6), seg > 90 ? 5 : 2 * 30 * Math.sin(seg / 2 * Math.PI / 180) * .62), old = x.done.includes(s) && !(s === x.win);
+        return `<g${old ? ' opacity=".4"' : ''}>${n === 1 ? `<circle cx="50" cy="50" r="50" fill="${col}"/>` : `<path d="M50 50L${pt(i * seg, 50)}A50 50 0 ${seg > 180 ? 1 : 0} 1 ${pt((i + 1) * seg, 50)}Z" fill="${col}" stroke="#0b1d16" stroke-width=".4"/>`}<text x="96" y="50" text-anchor="end" dominant-baseline="central" font-size="${fs.toFixed(2)}" font-weight="800" fill="${ci === 2 || ci === 4 ? '#1b1b1b' : '#fff'}" transform="rotate(${((i + .5) * seg - 90).toFixed(3)} 50 50)">${esc(tx)}</text></g>`; }).join('');
+      const alt = x.hist.slice(0, -1);
+      return `<section class="center full"><div class="radw"><div class="radbox"><svg viewBox="0 0 100 100" class="${x.rt ? 'spin' : ''}" style="--from:${x.from.toFixed(2)}deg;--to:${x.to.toFixed(2)}deg" ${x.rt ? `data-pop="0" data-rt="${x.rt}"` : ''}>${parts}<circle cx="50" cy="50" r="7" fill="#f4c64e" stroke="#0b1d16" stroke-width=".6"/></svg></div>
+        <div class="radr"><div class="clue-head">🎡 Rad der Bestrafung</div>${t < 0 ? '<h2>Wer muss drehen?</h2>' : `<h2 style="color:${TEAMC[t]}">${esc(teamName(t))}</h2>`}
+        ${x.win ? `<div class="radres" data-pop="${RADMS}" data-rt="${x.rt}">${esc(x.win)}</div>` : `<div class="hint pulse">${t < 0 ? 'Gleichstand!' : 'Was droht dem Verliererteam?'}</div>`}
+        ${alt.length ? `<div class="radh">Bisher: ${alt.map(h => esc(h.s)).join(' · ')}</div>` : ''}</div></div></section>`;
     },
     bau: () => {
       const x = S.bau;
@@ -1362,7 +1401,7 @@ function startEditor() {
     return h + '</div>';
   }
   function render() {
-    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['td','Touchdown'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['bau','Treestack'],['mow','Mehr oder weniger'],['wer','Wer würde eher?'],['fin','Finale'],['aw','Awards']];
+    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['td','Touchdown'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['bau','Treestack'],['mow','Mehr oder weniger'],['wer','Wer würde eher?'],['fin','Finale'],['rad','Bestrafung'],['aw','Awards']];
     let b = '';
     if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Reihen auf dem Brett (1–5, z. B. 4 = 100 bis 400)', 'rows', C.rows, 'number', 'min="1" max="5" data-rerender="1"')}</div></div>
       <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
@@ -1400,6 +1439,8 @@ function startEditor() {
       <label class="fld">Fragen, eine pro Zeile<textarea data-p="wer.items" data-kind="lines" style="min-height:260px">${esc(C.wer.items.join('\n'))}</textarea></label></div>`;
     if (TAB === 'td') b = `<div class="box"><p class="note">Eine Markierung liegt auf dem Boden. Person A stützt Person B, Person B legt einen Gegenstand so weit wie möglich hinter der Markierung ab, ohne sie zu übertreten. Du misst und tippst die Zentimeter ein. Pro Team zählt der beste Versuch, bei Gleichstand bekommen beide die Hälfte.</p>
       <div class="grid2">${fld('Versuche pro Team (höchstens 4)', 'td.tries', C.td.tries, 'number', 'min="1" max="4"')}${fld('Punkte für das Siegerteam', 'td.pts', C.td.pts, 'number', 'min="0" step="10"')}</div></div>`;
+    if (TAB === 'rad') b = `<div class="box"><p class="note">Nach dem Siegerteam dreht das Verliererteam am Rad. Schreib jede Bestrafung in eine eigene Zeile. Kurze Texte (bis etwa 25 Zeichen) sind auf dem Rad am besten lesbar, das Ergebnis steht danach immer vollständig daneben.</p>
+      <label class="fld">Bestrafungen, eine pro Zeile<textarea data-p="rad.items" data-kind="lines" style="min-height:260px">${esc(C.rad.items.join('\n'))}</textarea></label></div>`;
     if (TAB === 'bau') b = `<div class="box"><p class="note">Eine Person pro Team steht auf einem Bein, das restliche Team stapelt so viele Becher wie möglich auf sie. Fällt ein Becher runter, hat das Team verloren. Das Team darf jederzeit aufhören, dann zählen die Becher. Mehr Becher gewinnt, bei Gleichstand bekommen beide die Hälfte.</p>
       <div class="grid2">${fld('Sekunden pro Team', 'bau.sec', C.bau.sec, 'number', 'min="5"')}${fld('Punkte für das Siegerteam', 'bau.pts', C.bau.pts, 'number', 'min="0" step="10"')}</div></div>`;
     if (TAB === 'mow') b = `<div class="box"><p class="note">Alle tippen am Handy „mehr“ oder „weniger“. Die Mehrheit im Team zählt, bei Gleichstand gibt es die Hälfte.</p>
