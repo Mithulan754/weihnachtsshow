@@ -71,7 +71,7 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .buzzer-win small{font-family:Nunito;font-weight:800;font-size:1.6vw;opacity:.9;margin-left:.8vw}
 .buzzer-win.sm{font-size:2.2vw}
 .res{font-size:2.2vw;font-weight:900}.res.ok{color:var(--ok)}.res.no{color:var(--no)}
-.kpic{line-height:0;border-radius:1.4vw;overflow:hidden;border:.4vw solid var(--gold);box-shadow:0 1vw 3vw #00000088;background:#000;animation:pop .4s}.kpic img{display:block;max-height:54vh;max-width:80vw;width:auto;height:auto}
+.kpic{line-height:0;border-radius:1.4vw;overflow:hidden;border:.4vw solid var(--gold);box-shadow:0 1vw 3vw #00000088;background:#000;animation:pop .4s}.kpic img{display:block;max-height:50vh;max-width:80vw;width:auto;height:auto}
 .rfa{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:3.4vw}.rfa.r{color:var(--ok)}.rfa.f{color:var(--no)}
 .est{display:flex;gap:2vw;justify-content:center;flex-wrap:wrap}
 .estbox{border:.3vw solid var(--tc);border-radius:1vw;padding:1.5vh 2vw;min-width:22vw;display:grid;gap:.5vh;background:#00000044}
@@ -224,6 +224,7 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .mixed{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:640px){.mixed{grid-template-columns:1fr}}
 .mixthumb{width:150px;aspect-ratio:1;border-radius:10px;background:#00000066;display:grid;place-items:center;font-size:13px;text-align:center;overflow:hidden;padding:6px}.mixthumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
 label.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--gold);color:var(--night);font-weight:800;cursor:pointer;flex:1 1 120px}
+.mixface .mixthumb.kfoc{position:relative;aspect-ratio:auto;width:auto;height:auto;min-width:120px;min-height:84px;border-radius:10px;cursor:crosshair}.mixface .mixthumb.kfoc img{width:auto;height:auto;max-width:min(100%,360px);max-height:220px;border-radius:0;display:block}.kfoc:has(img)::after{content:"";position:absolute;left:var(--l);top:var(--t);width:var(--s);height:var(--s);border:3px solid var(--gold);box-shadow:0 0 0 999px #0008;pointer-events:none}
 .mixfaces{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mixface{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mixface .mixthumb{width:84px;height:84px;padding:0;border-radius:50%;flex:none;font-size:11px}.mixface .mixthumb img{width:84px;height:84px;border-radius:50%;object-position:50% 25%}
 .saved{color:var(--ok);font-weight:800;font-size:14px;opacity:0;transition:opacity .3s}.saved.show{opacity:1}
 a{color:var(--gold)}
@@ -304,6 +305,7 @@ const DEFAULT = {
   panto: { sec: 60, pts: 200, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
   mix: { sec: 30, pts: 400, items: [] },
   zeich: { sec: 90, pts: 200, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
+  zoom: { sec: 30, z: 8 },
   td: { tries: 2, pts: 600 },
   rad: { items: [] },
   bau: { sec: 60, pts: 600 },
@@ -339,7 +341,7 @@ function normalize(c) {
   out.pin = String(c.pin ?? d.pin);
   out.jeopardy = (Array.isArray(c.jeopardy) && c.jeopardy.length ? c.jeopardy : d.jeopardy).slice(0, 6).map((cat, ci) => ({
     name: String(cat.name ?? ''), type: TYPES.some(t => t[0] === cat.type) ? cat.type : 'normal',
-    clues: [0,1,2,3,4].map(i => { const x = { v: (i + 1) * 100, q: '', a: '', yt: '', start: 0, dur: 8, n: 0, img: '', r: 'richtig', ...(cat.clues?.[i] || {}) }; x.img = String(x.img || ''); x.r = x.r === 'falsch' ? 'falsch' : 'richtig'; return x; })
+    clues: [0,1,2,3,4].map(i => { const x = { v: (i + 1) * 100, q: '', a: '', yt: '', start: 0, dur: 8, n: 0, img: '', fx: 50, fy: 50, r: 'richtig', ...(cat.clues?.[i] || {}) }; x.img = String(x.img || ''); ['fx', 'fy'].forEach(f => { x[f] = Math.min(100, Math.max(0, isFinite(x[f]) ? Number(x[f]) : 50)); }); x.r = x.r === 'falsch' ? 'falsch' : 'richtig'; return x; })
   }));
   out.duell = (Array.isArray(c.duell) ? c.duell : d.duell).map(x => ({ q: String(x.q ?? ''), a: (x.a || []).map(a => ({ t: String(a.t ?? ''), p: Number(a.p) || 0 })) }));
   out.panto = { ...d.panto, ...(c.panto || {}) };
@@ -350,6 +352,9 @@ function normalize(c) {
   out.mix.items = (Array.isArray(c.mix?.items) ? c.mix.items : d.mix.items).map(x => ({ a: String(x?.a ?? ''), b: String(x?.b ?? ''), img: String(x?.img ?? ''), ia: String(x?.ia ?? ''), ib: String(x?.ib ?? '') }));
   out.zeich = { ...d.zeich, ...(c.zeich || {}) };
   if (!Array.isArray(out.zeich.terms)) out.zeich.terms = d.zeich.terms;
+  out.zoom = { ...d.zoom, ...(c.zoom || {}) };
+  out.zoom.sec = Math.max(0, isFinite(out.zoom.sec) ? Number(out.zoom.sec) : d.zoom.sec);
+  out.zoom.z = Math.min(20, Math.max(2, Number(out.zoom.z) || d.zoom.z));
   out.td = { ...d.td, ...(c.td || {}) };
   out.td.tries = Math.min(4, Math.max(1, Math.round(Number(out.td.tries)) || d.td.tries));
   out.rad = { items: (Array.isArray(c.rad?.items) ? c.rad.items : d.rad.items).map(x => String(x ?? '').trim()).filter(Boolean) };
@@ -563,6 +568,7 @@ const MP = {
       h += `<div class="mp-card">${[0,1].map(t => `<div><b style="color:${TEAMC[t]}">${esc(tn(C,t))}:</b> ${k.est[t] ? fmt(k.est[t].v) + ' <span class="note">(' + esc(k.est[t].by) + ')</span>' : '–'}</div>`).join('')}<div class="note">Richtig: ${esc(fmt(cl.n))}</div></div>`;
       if (!k.reveal) h += `<div class="row">${k.open ? '' : `<button class="b2" data-cmd="${A({c:'open'})}">Schätzungen freigeben</button>`}<button class="b1" data-cmd="${A({c:'reveal'})}">Auflösen &amp; Punkte vergeben</button></div>`;
     } else {
+      if (cat.type === 'bild' && C.zoom.sec && !k.buzz && !k.reveal) h += `<p class="note">Das Foto startet ganz nah und zoomt in ${C.zoom.sec} Sekunden heraus. Buzzern hält es an.</p>`;
       if (k.buzz) h += `<div class="row"><div class="mp-buzz" style="--tc:${TEAMC[k.buzz.team]}">🔔 ${esc(k.buzz.name)} (${esc(tn(C,k.buzz.team))})</div>${k.result ? '' : `<button class="ok" data-cmd="${A({c:'right'})}">✓ Richtig +${cl.v}</button><button class="no" data-cmd="${A({c:'wrong'})}">✕ Falsch (+${cl.v} für ${esc(tn(C,1 - k.buzz.team))})</button>`}</div>`;
       else if (!k.reveal) h += `<div class="row"><button class="b2" data-cmd="${A({c:'open'})}" ${k.open ? 'disabled' : ''}>${k.open ? 'Buzzer ist offen …' : 'Buzzer freigeben'}</button></div>`;
       if (k.result) h += `<p class="note">${k.result.ok ? 'Richtig' : 'Falsch'}: +${cl.v} für ${esc(tn(C, k.result.ok ? k.result.team : 1 - k.result.team))}.</p>`;
@@ -842,7 +848,7 @@ function startTV() {
   function buzz(p) {
     if (S.screen === 'lobby' || S.screen === 'board') { S.flash = { name: p.name, team: p.team, at: Date.now() }; SND.buzz(p.team); setTimeout(render, 2000); return sync(); }
     if (S.screen === 'clue') { const k = S.clue; if (!k || !k.open || k.buzz || ['schaetzen', 'rf'].includes(C.jeopardy[k.ci].type)) return;
-      k.buzz = { name: p.name, team: p.team }; k.open = false; k.result = null; stopSong(); SND.buzz(p.team); return sync(); }
+      k.el = Date.now() - k.t0; k.buzz = { name: p.name, team: p.team }; k.open = false; k.result = null; stopSong(); SND.buzz(p.team); return sync(); }
     if (S.screen === 'mix') { const x = S.mix; if (!x.run || x.buzz || x.reveal || x.locked.includes(p.team)) return;
       x.el = Date.now() - x.t0; x.run = false; x.buzz = { name: p.name, team: p.team, v: mixVal(C, x.el) }; x.last = null; SND.buzz(p.team); return sync(); }
     if (S.screen === 'duell') { const d = S.duell; if (!d.open || d.buzz) return; d.buzz = { name: p.name, team: p.team }; d.open = false; SND.buzz(p.team); return sync(); }
@@ -868,11 +874,11 @@ function startTV() {
       // Verbundene Handys bleiben; wer fälschlich fliegt, meldet sich beim nächsten Verbinden von selbst wieder an
       case 'clean': { const on = online(); S.players = Object.fromEntries(Object.entries(S.players).filter(([c]) => on.has(c))); break; }
       case 'reset': stopSong(); S = freshState(S.players); break;
-      case 'pick': if (!C.jeopardy[m.ci]?.clues[m.i]) return; stopSong(); S.clue = { ci: m.ci, i: m.i, open: true, buzz: null, est: {}, reveal: false, result: null, win: null }; S.screen = 'clue'; break;
+      case 'pick': if (!C.jeopardy[m.ci]?.clues[m.i]) return; stopSong(); S.clue = { ci: m.ci, i: m.i, open: true, buzz: null, est: {}, reveal: false, result: null, win: null, t0: Date.now(), el: 0, rt: 0 }; S.screen = 'clue'; break;
       case 'open': if (!k || k.reveal) return; k.open = true; k.buzz = null; break;
-      case 'right': { if (!k?.buzz || k.result) return; const v = clueOf(k).v; S.scores[k.buzz.team] += v; k.result = { team: k.buzz.team, ok: true }; k.reveal = true; k.open = false; S.used[k.ci + '-' + k.i] = true; stopSong(); SND.right(); break; }
-      case 'wrong': { if (!k?.buzz || k.result) return; const t = k.buzz.team; S.scores[1 - t] += clueOf(k).v; k.result = { team: t, ok: false }; k.reveal = true; k.open = false; S.used[k.ci + '-' + k.i] = true; stopSong(); SND.wrong(); break; }
-      case 'reveal': { if (!k) return; const cat = C.jeopardy[k.ci], cl = clueOf(k); k.reveal = true; k.open = false; k.buzz = null; S.used[k.ci + '-' + k.i] = true;
+      case 'right': { if (!k?.buzz || k.result) return; const v = clueOf(k).v; S.scores[k.buzz.team] += v; k.result = { team: k.buzz.team, ok: true }; k.reveal = true; k.rt = Date.now(); k.open = false; S.used[k.ci + '-' + k.i] = true; stopSong(); SND.right(); break; }
+      case 'wrong': { if (!k?.buzz || k.result) return; const t = k.buzz.team; S.scores[1 - t] += clueOf(k).v; k.result = { team: t, ok: false }; k.reveal = true; k.rt = Date.now(); k.open = false; S.used[k.ci + '-' + k.i] = true; stopSong(); SND.wrong(); break; }
+      case 'reveal': { if (!k) return; const cat = C.jeopardy[k.ci], cl = clueOf(k); if (!k.reveal) { k.rt = Date.now(); k.el = k.el || k.rt - k.t0; } k.reveal = true; k.open = false; k.buzz = null; S.used[k.ci + '-' + k.i] = true;
         if (cat.type === 'schaetzen' && !k.win) { const target = Number(cl.n); const d = [0,1].map(t => k.est[t] ? Math.abs(k.est[t].v - target) : Infinity); const best = Math.min(...d);
           k.win = best === Infinity ? [] : [0,1].filter(t => d[t] === best); k.win.forEach(t => S.scores[t] += cl.v); if (k.win.length) SND.right(); }
         if (cat.type === 'rf' && !k.win) { k.win = [0,1].filter(t => k.est[t]?.v === cl.r); k.win.forEach(t => S.scores[t] += cl.v); k.win.length ? SND.right() : SND.wrong(); }
@@ -993,7 +999,7 @@ function startTV() {
       const k = S.clue; if (!k) return ''; const cat = C.jeopardy[k.ci], cl = clueOf(k); let body, st = '';
       if (cat.type === 'song') body = `<div class="q">🎵 ${esc(cl.q || 'Welches Lied ist das?')}</div>${songPlaying ? '<div class="eq"><i></i><i></i><i></i><i></i></div>' : ''}`;
       else if (cat.type === 'emoji') body = `<div class="q emoji">${esc(cl.q)}</div>`;
-      else if (cat.type === 'bild') { const im = PICS[cl.img]; body = (im instanceof Image ? `<div class="kpic"><img alt="" src="${im.src}"></div>` : `<div class="sub">${im === 'loading' ? 'Foto wird geladen …' : 'Kein Foto gefunden. Im Fragen-Editor auf diesem Laptop hochladen.'}</div>`) + `<div class="q sm">${esc(cl.q || 'Was ist das?')}</div>`; }
+      else if (cat.type === 'bild') { const im = PICS[cl.img]; body = (im instanceof Image ? `<div class="kpic" data-pop="0" data-rt="${k.t0 || 0}"><img alt="" id="kzoom" src="${im.src}"></div>` : `<div class="sub">${im === 'loading' ? 'Foto wird geladen …' : 'Kein Foto gefunden. Im Fragen-Editor auf diesem Laptop hochladen.'}</div>`) + (k.reveal ? '' : `<div class="q sm">${esc(cl.q || 'Was ist das?')}</div>`); }
       else body = `<div class="q">${esc(cl.q)}</div>`;
       if (cat.type === 'rf') {
         st = `<div class="est">${[0,1].map(t => { const e = k.est[t]; return `<div class="estbox" style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${k.reveal ? (e ? (e.v === 'richtig' ? '✓ Richtig' : '✕ Falsch') : '–') : (e ? '✓ getippt' : '…')}</b>${k.reveal && k.win && k.win.includes(t) ? `<em>+${cl.v}</em>` : ''}</div>`; }).join('')}</div>`;
@@ -1002,8 +1008,8 @@ function startTV() {
         st = `<div class="est">${[0,1].map(t => { const e = k.est[t]; return `<div class="estbox" style="--tc:${TEAMC[t]}"><span>${esc(teamName(t))}</span><b>${k.reveal ? (e ? esc(fmt(e.v)) : '–') : (e ? '✓ getippt' : '…')}</b>${k.reveal && k.win && k.win.includes(t) ? `<em>+${cl.v}</em>` : ''}</div>`; }).join('')}</div>`;
         if (k.open && !k.reveal) st += '<div class="hint pulse">Tippt eure Schätzung ins Handy!</div>';
       } else {
-        if (k.buzz) st = `<div class="buzzer-win" style="--tc:${TEAMC[k.buzz.team]}">🔔 ${esc(k.buzz.name)}<small>${esc(teamName(k.buzz.team))}</small></div>`;
-        else if (k.open) st = '<div class="hint pulse">Buzzer offen!</div>';
+        if (k.buzz && !(cat.type === 'bild' && k.reveal)) st = `<div class="buzzer-win" style="--tc:${TEAMC[k.buzz.team]}">🔔 ${esc(k.buzz.name)}<small>${esc(teamName(k.buzz.team))}</small></div>`;
+        else if (k.open) st = `<div class="hint pulse">${cat.type === 'bild' ? 'Erkannt? Sofort buzzern!' : 'Buzzer offen!'}</div>`;
         if (k.result) st += `<div class="res ${k.result.ok ? 'ok' : 'no'}">${k.result.ok ? 'Richtig! +' + cl.v + ' für ' + esc(teamName(k.result.team)) : 'Leider falsch! +' + cl.v + ' für ' + esc(teamName(1 - k.result.team))}</div>`;
       }
       return `<section class="clue"><div class="clue-head">${esc(cat.name)} · ${cl.v}</div>${body}${st}${k.reveal ? (cat.type === 'rf' ? `<div class="rfa ${cl.r === 'richtig' ? 'r' : 'f'}">${cl.r === 'richtig' ? '✓ Richtig!' : '✕ Falsch!'}</div>${cl.a ? `<div class="answer">${esc(cl.a)}</div>` : ''}` : `<div class="answer">${esc(cl.a)}</div>`) : ''}</section>`;
@@ -1154,6 +1160,13 @@ function startTV() {
   const timeFaces = () => document.querySelectorAll('.face').forEach(el => { el.style.animationDelay = (S.mix.rt || 0) + FACEPOP[el.dataset.k] - Date.now() + 'ms'; });
   const timeWer = () => { document.querySelectorAll('[data-pop]').forEach(el => { el.style.animationDelay = Number(el.dataset.rt || S.wer.rt || 0) + Number(el.dataset.pop) - Date.now() + 'ms'; });
     document.querySelectorAll('[data-cpop]').forEach(el => el.style.setProperty('--cd', Number(el.dataset.rt) + Number(el.dataset.cpop) - Date.now() + 'ms')); };
+  // „Wo war das?“: startet stark herangezoomt (C.zoom.z-fach) und zoomt in C.zoom.sec Sekunden heraus; Buzzern hält an, Auflösen zeigt das ganze Foto
+  function drawZoom() {
+    const el = document.getElementById('kzoom'), k = S.clue, ms = C.zoom.sec * 1000, z = C.zoom.z; if (!el || !k?.t0 || !ms) return;
+    const cl = clueOf(k); el.style.transformOrigin = `${cl.fx}% ${cl.fy}%`; const sc = p => ({ transform: `scale(${Math.pow(z, 1 - Math.min(1, p))})` });
+    if (k.reveal) { const a = el.animate([sc(k.el / ms), sc(1)], { duration: 1200, easing: 'ease-out', fill: 'both' }); a.currentTime = Math.min(1200, Date.now() - k.rt); return; }
+    const a = el.animate(Array.from({ length: 21 }, (_, i) => sc(i / 20)), { duration: ms, fill: 'both' }); a.currentTime = Math.min(ms, k.buzz ? k.el : Date.now() - k.t0); if (k.buzz) a.pause();
+  }
   function drawMix() {
     const cv = document.getElementById('mixc'), it = C.mix.items[S.mix.idx], im = it && PICS[it.img]; if (!cv || !(im instanceof Image)) return;
     const x = S.mix, ms = x.run ? Date.now() - x.t0 : x.el, p = x.reveal ? 1 : Math.min(1, ms / ((Number(C.mix.sec) || 30) * 1000));
@@ -1210,7 +1223,7 @@ function startTV() {
     const scroll = document.querySelector('.dbody')?.scrollTop || 0;
     $('#app').innerHTML = html;
     const db = document.querySelector('.dbody'); if (db) db.scrollTop = scroll;
-    mixCv = null; drawMix(); timeFaces(); timeWer(); drawTV();
+    mixCv = null; drawMix(); drawZoom(); timeFaces(); timeWer(); drawTV();
     if (window.QRCode) {
       const q1 = $('#qr1'), q2 = $('#qr2');
       if (q1) new QRCode(q1, { text: urlFor('spieler'), width: 300, height: 300, colorDark: '#0b2a20', colorLight: '#fff7e8', correctLevel: QRCode.CorrectLevel.M });
@@ -1390,6 +1403,8 @@ function startMod() {
 // ======================= Fragen-Editor =======================
 function startEditor() {
   let C = loadContent(), TAB = 'allg', t0 = 0;
+  // Startausschnitt beim Zoom: fx/fy ist der feste Punkt der Vergrößerung in Prozent
+  const focCss = cl => { const z = C.zoom.z; return `--s:${100 / z}%;--l:${cl.fx * (1 - 1 / z)}%;--t:${cl.fy * (1 - 1 / z)}%`; };
   const fld = (label, path, val, type = 'text', extra = '') => `<label class="fld">${esc(label)}<input type="${type}" data-p="${path}" value="${esc(val)}" ${extra}></label>`;
   const qLabel = { normal: 'Frage', emoji: 'Emojis', schaetzen: 'Frage', song: 'Hinweis auf dem TV (optional)', bild: 'Frage unter dem Foto', rf: 'Behauptung' };
   const aLabel = { normal: 'Antwort', emoji: 'Lösung', schaetzen: 'Antwort (Text)', song: 'Lied – Interpret', bild: 'Lösung', rf: 'Erklärung bei der Auflösung' };
@@ -1398,7 +1413,7 @@ function startEditor() {
     let h = `<div class="clr">${fld('Punkte', p + '.v', cl.v, 'number')}${fld(qLabel[cat.type], p + '.q', cl.q)}${fld(aLabel[cat.type], p + '.a', cl.a)}`;
     if (cat.type === 'song') h += `<div class="wide">${fld('YouTube-Link', p + '.yt', cl.yt, 'url', 'placeholder="https://www.youtube.com/watch?v=…"')}${fld('Start (Sek.)', p + '.start', cl.start, 'number')}${fld('Dauer (Sek.)', p + '.dur', cl.dur, 'number')}</div>`;
     if (cat.type === 'rf') h += `<div class="wide"><label class="fld">Lösung<select data-p="${p}.r"><option value="richtig" ${cl.r === 'richtig' ? 'selected' : ''}>✓ Richtig</option><option value="falsch" ${cl.r === 'falsch' ? 'selected' : ''}>✕ Falsch</option></select></label></div>`;
-    if (cat.type === 'bild') h += `<div class="wide mixface" style="display:flex"><div class="mixthumb" data-img="${esc(cl.img)}">${cl.img ? 'lädt …' : 'Kein Foto'}</div><label class="btn">${cl.img ? 'Anderes Foto' : 'Foto wählen'}<input type="file" accept="image/*" data-jfile="${ci}.${i}" hidden></label></div>`;
+    if (cat.type === 'bild') h += `<div class="wide mixface" style="display:flex"><div class="mixthumb kfoc" data-foc="${ci}.${i}" style="${focCss(cl)}" data-img="${esc(cl.img)}">${cl.img ? 'lädt …' : 'Kein Foto'}</div><label class="btn">${cl.img ? 'Anderes Foto' : 'Foto wählen'}<input type="file" accept="image/*" data-jfile="${ci}.${i}" hidden></label></div>`;
     if (cat.type === 'schaetzen') h += `<div class="wide">${fld('Richtige Zahl (für die Auswertung)', p + '.n', cl.n, 'number', 'step="any"')}</div>`;
     return h + '</div>';
   }
@@ -1410,7 +1425,7 @@ function startEditor() {
       <p class="note">Ist das Pantomime-Video kürzer als die Runde, läuft es in Schleife. Ist es länger, endet es genau mit der Rundenzeit. Fehlt eine Datei, läuft die Show ohne Video weiter.</p>
       <p class="note">Alles wird automatisch in diesem Browser gespeichert. Öffnest du die Show am Abend auf einem anderen Gerät: hier „Datei herunterladen“ und dort „Datei laden“.</p></div>`;
     if (TAB === 'jeo') b = C.jeopardy.map((cat, ci) => `<div class="box"><div class="grid2">${fld('Kategorie ' + (ci + 1), `jeopardy.${ci}.name`, cat.name)}<label class="fld">Art der Kategorie<select data-p="jeopardy.${ci}.type" data-rerender="1">${TYPES.map(([k, l]) => `<option value="${k}" ${cat.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-      ${cat.type === 'song' ? '<p class="note">YouTube-Link einfügen und die Startsekunde wählen (z. B. 0 fürs Intro). Ohne Link spielst du das Lied selbst ab.</p>' : ''}${cat.type === 'schaetzen' ? '<p class="note">Beide Teams tippen eine Zahl, das nähere Team bekommt die Punkte automatisch.</p>' : ''}${cat.type === 'rf' ? '<p class="note">Beide Teams tippen am Handy „richtig“ oder „falsch“. Jedes Team mit der richtigen Lösung bekommt die Punkte automatisch.</p>' : ''}${cat.type === 'bild' ? '<p class="note">Pro Feld ein Foto hochladen (z. B. ein Ort aus euren Ferien). Die Fotos bleiben nur in diesem Browser, nicht im Internet. Gebuzzert wird wie bei normalen Fragen.</p>' : ''}
+      ${cat.type === 'song' ? '<p class="note">YouTube-Link einfügen und die Startsekunde wählen (z. B. 0 fürs Intro). Ohne Link spielst du das Lied selbst ab.</p>' : ''}${cat.type === 'schaetzen' ? '<p class="note">Beide Teams tippen eine Zahl, das nähere Team bekommt die Punkte automatisch.</p>' : ''}${cat.type === 'rf' ? '<p class="note">Beide Teams tippen am Handy „richtig“ oder „falsch“. Jedes Team mit der richtigen Lösung bekommt die Punkte automatisch.</p>' : ''}${cat.type === 'bild' ? '<p class="note">Pro Feld ein Foto hochladen (z. B. ein Ort aus euren Ferien). Die Fotos bleiben nur in diesem Browser, nicht im Internet. Auf dem Fernseher startet das Foto ganz nah und zoomt langsam heraus. <b>Klicke auf das Foto</b>, um den Startausschnitt (goldener Rahmen) zu wählen.</p>' + `<div class="grid2">${fld('Sekunden bis das ganze Foto zu sehen ist (0 = kein Zoom)', 'zoom.sec', C.zoom.sec, 'number', 'min="0"')}${fld('Startvergrößerung (2–20, höher = schwerer)', 'zoom.z', C.zoom.z, 'number', 'min="2" max="20" data-rerender="1"')}</div>` : ''}
       ${cat.clues.map((cl, i) => i < rowsOf(C).length ? clueRow(cat, ci, cl, i) : '').join('')}</div>`).join('');
     if (TAB === 'duell') b = `<div class="box"><div class="grid2">${fld('Punkte-Faktor (2 = alle Antwortpunkte doppelt)', 'duellX', C.duellX, 'number', 'min="1" step="0.5"')}</div></div>` + C.duell.map((d, k) => `<div class="box"><h3>Frage ${k + 1}</h3>${fld('Frage', `duell.${k}.q`, d.q)}
       <label class="fld">Antworten, eine pro Zeile: Antwort ; Punkte (die häufigste zuerst)<textarea data-p="duell.${k}.a" data-kind="answers">${esc(d.a.map(a => a.t + ' ; ' + a.p).join('\n'))}</textarea></label>
@@ -1467,6 +1482,8 @@ function startEditor() {
     if (el.dataset.kind === 'answers') v = v.split('\n').map(l => { const m = l.split(/[;|]/); return { t: m[0].trim(), p: Number((m[1] || '').trim()) || 0 }; }).filter(a => a.t);
     setPath(C, el.dataset.p, v); save(); if (el.dataset.rerender && e.type === 'change') render();
   };
+  document.addEventListener('click', e => { const im = e.target.closest('.kfoc img'); if (!im) return; const box = im.closest('.kfoc'), [ci, i] = box.dataset.foc.split('.').map(Number), cl = C.jeopardy[ci].clues[i], r = im.getBoundingClientRect(), z = C.zoom.z;
+    const f = c => Math.round(Math.min(100, Math.max(0, (c * 100 - 50 / z) / (1 - 1 / z))) * 10) / 10; cl.fx = f((e.clientX - r.left) / r.width); cl.fy = f((e.clientY - r.top) / r.height); box.style.cssText = focCss(cl); save(); });
   document.addEventListener('input', onEdit); document.addEventListener('change', onEdit);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
@@ -1501,7 +1518,7 @@ function startEditor() {
   }
   document.addEventListener('change', e => {
     const j = e.target.dataset?.jfile; if (j == null || !e.target.files[0]) return; const [ci, i] = j.split('.').map(Number), cl = C.jeopardy[ci]?.clues[i]; if (!cl) return;
-    shrink(e.target.files[0]).then(async bl => { const id = 'j' + uid() + uid(); await IMG.put(id, bl); if (cl.img) IMG.del(cl.img).catch(() => {}); cl.img = id; save(); render(); })
+    shrink(e.target.files[0]).then(async bl => { const id = 'j' + uid() + uid(); await IMG.put(id, bl); if (cl.img) IMG.del(cl.img).catch(() => {}); cl.img = id; cl.fx = cl.fy = 50; save(); render(); })
       .catch(() => alert('Dieses Foto konnte nicht gelesen werden. Bitte als JPG oder PNG speichern und nochmal versuchen.'));
   });
   document.addEventListener('change', e => {
