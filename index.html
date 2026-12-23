@@ -306,7 +306,7 @@ const DEFAULT = {
   mix: { sec: 30, pts: 400, items: [] },
   zeich: { sec: 90, pts: 200, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
   zoom: { sec: 30, z: 8 },
-  td: { tries: 2, pts: 600 },
+  td: { tries: 3, pts: 600 },
   rad: { items: [] },
   bau: { sec: 60, pts: 600 },
   tee: { n: 10, pts: 300, rounds: 3 },
@@ -657,7 +657,7 @@ const MP = {
     if (t < 0) return h + `<div class="row"><button class="b1" data-cmd="${A({c:'tddone'})}">Werten (+${C.td.pts})</button>${undo}</div>`;
     const ps = Object.entries(S.players).filter(([, p]) => p.team === t);
     const pick = (k, l) => `<div class="mp-k">${l}</div><div class="row">${ps.map(([c, p]) => `<button class="${x[k] === c ? 'on' : ''}" data-cmd="${A({c:'tdp',k,cid:c})}">${esc(p.name)}</button>`).join('') || '<span class="note">Noch niemand angemeldet. Geht auch ohne Namen.</span>'}</div>`;
-    return h + `<div class="mp-card"><div><b style="color:${TEAMC[t]}">${esc(tn(C, t))}</b> · Versuch ${x.log[t].length + 1} von ${C.td.tries}</div>${pick('a', 'Wer stützt?')}${pick('b', 'Wer legt ab?')}</div>
+    return h + `<div class="mp-card"><div><b style="color:${TEAMC[t]}">${esc(tn(C, t))}</b> · Runde ${x.log[t].length + 1} von ${C.td.tries}</div>${pick('a', 'Wer stützt?')}${pick('b', 'Wer legt ab?')}</div>
       <div class="mp-term">${x.val || '–'} cm</div><div class="mp-grid" style="--n:3">${[1,2,3,4,5,6,7,8,9].map(d => `<button data-cmd="${A({c:'tdk',d})}">${d}</button>`).join('')}<button data-cmd="${A({c:'tdk',d:-1})}">⌫</button><button data-cmd="${A({c:'tdk',d:0})}">0</button></div>
       <div class="row"><button class="ok" data-cmd="${A({c:'tdset'})}" ${x.val ? '' : 'disabled'}>✓ Weite eintragen</button><button class="no" data-cmd="${A({c:'tdbad'})}">✗ Ungültig</button>${undo}</div><p class="note">Gemessen wird von der Markierung bis zum Gegenstand. Ungültig: Markierung übertreten oder dahinter den Boden berührt, umgefallen, Gegenstand geworfen.</p>`;
   },
@@ -1069,7 +1069,7 @@ function startTV() {
         return `<div class="tdc ${x.res ? (x.res[t] ? 'on' : '') : on === t ? 'on' : ''}" style="--tc:${TEAMC[t]}"><div class="tdh"><span>${esc(teamName(t))}</span>${who}<span class="num">${best ? best + ' cm' : '–'}</span></div>
           <div class="tdf"><div class="ln z"></div>${Array.from({ length: Math.floor(max / step) }, (_, i) => (i + 1) * step).map(c => `<div class="ln" style="left:${c / max * 100}%"><span>${c} cm</span></div>`).join('')}
           ${x.log[t].map((l, i) => { if (!l.cm) return ''; const pos = (l.cm / max * 100).toFixed(2) + '%', nw = x.last === t && i === x.log[t].length - 1; return `<div class="tdb ${i === bi ? 'best' : ''} ${nw ? 'new' : ''}" style="left:${pos};--x:${pos}" ${nw ? `data-pop="0" data-rt="${x.at}"` : ''}>🏈</div>`; }).join('')}</div>
-          <div class="tdt">${x.log[t].map((l, i) => `<span>${i + 1}. Versuch: ${l.cm ? l.cm + ' cm' : '✗ ungültig'}</span>`).join('') || '<span style="opacity:.6">Noch kein Versuch</span>'}</div></div>`; };
+          <div class="tdt">${x.log[t].map((l, i) => `<span>Runde ${i + 1}: ${l.cm ? l.cm + ' cm' : '✗ ungültig'}</span>`).join('') || '<span style="opacity:.6">Noch kein Versuch</span>'}</div></div>`; };
       const w = x.res && (x.res[0] === x.res[1] ? -1 : x.res[0] ? 0 : 1);
       const foot = x.res ? `<div class="res ${x.res.some(Boolean) ? 'ok' : 'no'}">${w >= 0 ? `Touchdown! ${esc(teamName(w))} gewinnt! +${x.res[w]}` : x.res[0] ? `Gleichstand! +${x.res[0]} für beide` : 'Diesmal gibt es keine Punkte!'}</div>`
         : `<div class="hint pulse">${on < 0 ? 'Und gewonnen hat …' : `${esc(teamName(on))} ist dran!`}</div>`;
@@ -1186,9 +1186,10 @@ function startTV() {
   const nextTee = t => { const on = online(), ids = Object.keys(S.players).filter(c => S.players[c].team === t).sort((a, b) => on.has(b) - on.has(a)); return ids.find(c => !S.tee.used.includes(c)) || ids[0] || null; };
   const teeFill = () => [0, 1].forEach(t => { if (!S.tee.res && S.players[S.tee.p[t]]?.team !== t) S.tee.p[t] = nextTee(t); });
   const teeTurn = () => { const a = S.tee.r % 2; return S.tee.c[a] == null ? a : S.tee.c[1 - a] == null ? 1 - a : -1; };
-  // Touchdown: vorgeschlagen wird, wer am seltensten dran war (verbundene Handys zuerst)
+  // Touchdown: ablegen soll, wer am seltensten abgelegt hat, stützen, wer am seltensten dran war (verbundene Handys zuerst)
   const tdFill = () => { const x = S.td, t = tdTurn(S, C); x.val = ''; x.a = x.b = null; if (t < 0) return; const on = online(), cnt = c => x.log[t].filter(l => l.a === c || l.b === c).length, set = c => x.log[t].filter(l => l.b === c).length;
-    const ids = Object.keys(S.players).filter(c => S.players[c].team === t).sort((a, b) => on.has(b) - on.has(a) || cnt(a) - cnt(b) || set(a) - set(b)); x.b = ids[0] || null; x.a = ids[1] || null; };
+    const ids = Object.keys(S.players).filter(c => S.players[c].team === t), by = f => (a, b) => on.has(b) - on.has(a) || f(a) - f(b) || cnt(a) - cnt(b);
+    x.b = ids.sort(by(set))[0] || null; x.a = ids.filter(c => c !== x.b).sort(by(cnt))[0] || null; };
   const nextDrawer = t => { const ids = Object.keys(S.players).filter(c => S.players[c].team === t); return ids.find(c => !S.zeich.done.includes(c)) || ids[0] || null; };
   function drawAdd(m) {
     if (DRAW.ti !== S.zeich.ep) DRAW = { ti: S.zeich.ep, strokes: new Map() };
@@ -1454,8 +1455,8 @@ function startEditor() {
     if (TAB === 'wer') b = `<div class="box"><p class="note">Alle wählen am Handy geheim eine Person aus beiden Teams oder den Moderator. Punkte gibt es dafür, wie einig sich das eigene Team ist: alle gleich = volle Punkte, eine Person anders = die Hälfte (im 3er-Team ein Viertel).</p>
       <div class="grid2">${fld('Punkte, wenn das ganze Team einig ist', 'wer.pts', C.wer.pts, 'number')}${fld('Moderator steht auch zur Wahl (leer = nicht)', 'wer.mod', C.wer.mod, 'text', 'maxlength="20"')}</div>
       <label class="fld">Fragen, eine pro Zeile<textarea data-p="wer.items" data-kind="lines" style="min-height:260px">${esc(C.wer.items.join('\n'))}</textarea></label></div>`;
-    if (TAB === 'td') b = `<div class="box"><p class="note">Eine Markierung liegt auf dem Boden. Person A stützt Person B, Person B legt einen Gegenstand so weit wie möglich hinter der Markierung ab, ohne sie zu übertreten. Du misst und tippst die Zentimeter ein. Pro Team zählt der beste Versuch, bei Gleichstand bekommen beide die Hälfte.</p>
-      <div class="grid2">${fld('Versuche pro Team (höchstens 4)', 'td.tries', C.td.tries, 'number', 'min="1" max="4"')}${fld('Punkte für das Siegerteam', 'td.pts', C.td.pts, 'number', 'min="0" step="10"')}</div></div>`;
+    if (TAB === 'td') b = `<div class="box"><p class="note">Eine Markierung liegt auf dem Boden. Person A stützt Person B, Person B legt einen Gegenstand so weit wie möglich hinter der Markierung ab, ohne sie zu übertreten. Du misst und tippst die Zentimeter ein. In jeder Runde hat jedes Team einen Versuch mit einer neuen Person. Am Ende zählt die beste Weite pro Team, bei Gleichstand bekommen beide die Hälfte.</p>
+      <div class="grid2">${fld('Runden (höchstens 4)', 'td.tries', C.td.tries, 'number', 'min="1" max="4"')}${fld('Punkte für das Siegerteam', 'td.pts', C.td.pts, 'number', 'min="0" step="10"')}</div></div>`;
     if (TAB === 'rad') b = `<div class="box"><p class="note">Nach dem Siegerteam dreht das Verliererteam am Rad. Schreib jede Bestrafung in eine eigene Zeile. Kurze Texte (bis etwa 25 Zeichen) sind auf dem Rad am besten lesbar, das Ergebnis steht danach immer vollständig daneben.</p>
       <label class="fld">Bestrafungen, eine pro Zeile<textarea data-p="rad.items" data-kind="lines" style="min-height:260px">${esc(C.rad.items.join('\n'))}</textarea></label></div>`;
     if (TAB === 'bau') b = `<div class="box"><p class="note">Eine Person pro Team steht auf einem Bein, das restliche Team stapelt so viele Becher wie möglich auf sie. Fällt ein Becher runter, hat das Team verloren. Das Team darf jederzeit aufhören, dann zählen die Becher. Mehr Becher gewinnt, bei Gleichstand bekommen beide die Hälfte.</p>
