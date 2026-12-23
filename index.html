@@ -117,7 +117,12 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .aww{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:8vw;line-height:1.05;color:var(--cream);text-shadow:0 0 3vw #f4c64e88;text-wrap:balance;overflow-wrap:anywhere;animation:facepop .8s both}.aww small{display:block;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:2vw;text-shadow:none;margin-top:1vh}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.confetti i{position:absolute;top:-4vh;width:1vw;height:1.8vw;border-radius:.2vw;animation:fall var(--t) linear calc(var(--cd,0ms) + var(--o)) both}
 @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(var(--r));opacity:.9}}
-.awsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(24vw,1fr));gap:1.4vw;width:min(94vw,1700px)}.awsum div{background:#00000055;border:.25vw solid #f4c64e66;border-radius:1vw;padding:1.4vh 1.4vw;display:grid;gap:.4vh}.awsum span{font-size:1.4vw;font-weight:900;color:var(--gold)}.awsum b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.4vw;overflow-wrap:anywhere}
+.awsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(24vw,1fr));gap:1.4vw;width:100%}.awsum div{background:#00000055;border:.25vw solid #f4c64e66;border-radius:1vw;padding:1.4vh 1.4vw;display:grid;gap:.4vh}.awsum span{font-size:1.4vw;font-weight:900;color:var(--gold)}.awsum b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.4vw;overflow-wrap:anywhere}
+.center.full{width:92vw;max-width:none}.tees{display:grid;gap:2.4vh;width:100%}.teerow{display:grid;grid-template-columns:20vw minmax(0,1fr) 9vw;gap:1.5vw;align-items:center;border:.3vw solid var(--tc);border-radius:1.2vw;padding:2vh 1.6vw;background:#00000055;opacity:.75}.teerow.on{opacity:1;box-shadow:0 0 2.5vw var(--tc)}
+.teerow .who{text-align:left;font-weight:900;font-size:1.4vw}.teerow .who b{display:block;font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.6vw;line-height:1.1;overflow-wrap:anywhere}.teerow .num{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:5vw;line-height:1;color:var(--gold)}
+.lights{display:flex;gap:.7vw;justify-content:center;align-items:flex-end;flex-wrap:wrap}.tl{position:relative;width:3vw;height:7.6vh;display:grid;align-items:end}.tl::before{content:"";display:block;height:2.6vh;border-radius:.4vw;background:linear-gradient(#fff,#c9ced6)}
+.tl i{position:absolute;left:50%;bottom:2.7vh;width:1.3vw;height:4vh;margin-left:-.65vw;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#fff7c9,#ffc23d 55%,#ff7a1a);box-shadow:0 0 1.6vw #ffb03a}.tl.out i{opacity:0;animation:flout .4s both}
+@keyframes flout{0%{opacity:1;transform:none}40%{opacity:1;transform:skewX(-28deg) scaleY(.7)}100%{opacity:0;transform:skewX(-40deg) scale(.2)}}
 .fin{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}.finbox{border:.3vw solid var(--tc);border-radius:1vw;padding:2vh 2vw;min-width:32vw;display:grid;gap:1vh;background:#00000044}
 .finbox span{font-weight:900;font-size:1.6vw}.finbox b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:2.5vw}.finbox em{font-style:normal;font-size:1.5vw}.finbox i{font-style:normal;font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-size:2.8vw}.finbox i.ok{color:var(--ok)}.finbox i.no{color:var(--no)}
 .final{display:flex;gap:4vw}.final div{display:grid;border-bottom:.4vw solid var(--tc);padding:1vh 2vw}.final span{font-size:1.6vw;font-weight:800}.final b{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:4vw}
@@ -285,6 +290,7 @@ const DEFAULT = {
   panto: { sec: 60, pts: 200, terms: ['Weihnachtsmann steckt im Schornstein fest','Schneeballschlacht','Geschenke einpacken','Rentier','Schlittschuhlaufen','Plätzchen backen','Weihnachtsbaum schmücken','Skifahren','Schneemann bauen','Lichterkette entwirren','Glühwein trinken','Fondue essen','Engel','Wichteln','Schlittenfahren','Kerzen auspusten','Lebkuchenhaus bauen','Weihnachtsmarkt','Silvesterrakete','Schneeengel','Jodeln','Alphorn spielen','Kuh melken','Käse reiben','Seilbahn fahren','Socken als Geschenk bekommen','Nussknacker','Krippenspiel','Bleigießen','Mit dem Schlitten stürzen'] },
   mix: { sec: 30, pts: 800, items: [] },
   zeich: { sec: 90, pts: 200, terms: ['Schneemann','Rentier','Weihnachtsbaum','Kerze','Lebkuchenmann','Schlitten','Zuckerstange','Stern','Geschenk','Engel','Schneeflocke','Mistelzweig','Kamin','Weihnachtsmann','Glocke','Nussknacker','Christbaumkugel','Matterhorn','Kuh mit Glocke','Fondue','Raclette','Taschenmesser','Toblerone','Skilift','Alphorn','Iglu','Pinguin','Eisbär','Feuerwerk','Adventskranz'] },
+  tee: { n: 10, pts: 200, rounds: 3 },
   awards: [
     { t: 'VAR Award', d: 'Hat jede Entscheidung des Moderators angezweifelt', fix: '', cnt: false },
     { t: 'Oscar Award', d: 'Dramatischste Reaktion auf eine Niederlage', fix: '', cnt: true },
@@ -327,6 +333,9 @@ function normalize(c) {
   out.mix.items = (Array.isArray(c.mix?.items) ? c.mix.items : d.mix.items).map(x => ({ a: String(x?.a ?? ''), b: String(x?.b ?? ''), img: String(x?.img ?? ''), ia: String(x?.ia ?? ''), ib: String(x?.ib ?? '') }));
   out.zeich = { ...d.zeich, ...(c.zeich || {}) };
   if (!Array.isArray(out.zeich.terms)) out.zeich.terms = d.zeich.terms;
+  out.tee = { ...d.tee, ...(c.tee || {}) };
+  out.tee.n = Math.min(20, Math.max(1, Math.round(Number(out.tee.n)) || d.tee.n));
+  out.tee.rounds = Math.max(1, Math.round(Number(out.tee.rounds)) || d.tee.rounds);
   out.awards = (Array.isArray(c.awards) ? c.awards : d.awards).map(x => ({ t: String(x?.t ?? ''), d: String(x?.d ?? ''), fix: String(x?.fix ?? '').trim(), cnt: !!x?.cnt }));
   out.wer = { ...d.wer, ...(c.wer || {}) };
   out.wer.mod = String(out.wer.mod ?? '').trim().slice(0, 20);
@@ -487,6 +496,7 @@ const SND = {
   wrong: () => { tone(140, .55, 'sawtooth', .22); },
   drum: () => { for (let i = 0; i < 22; i++) tone(90 + (i % 2) * 12, .07, 'triangle', .12 + i * .008, i * .075); },
   fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i < 3 ? .14 : .5, 'triangle', .22, i * .13)); },
+  puff: () => { tone(210, .16, 'sine', .25); tone(120, .28, 'sine', .22, .06); },
   plop: () => { tone(330, .09, 'sine', .3); tone(720, .16, 'sine', .3, .07); },
   end: () => { [523, 392, 262].forEach((f, i) => tone(f, .35, 'triangle', .25, i * .22)); }
 };
@@ -494,7 +504,7 @@ const SND = {
 // ======================= Moderator-Panel (Handy & Laptop) =======================
 const dPts = (C, a) => a.p * (Number(C.duellX) || 1);
 function duellPot(S, C) { const Q = C.duell[S.duell.idx]; if (!Q) return 0; return Q.a.reduce((s, a, k) => s + (S.duell.rev[k] === 'p' ? dPts(C, a) : 0), 0); }
-const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger'],['aw','Awards']];
+const NAV = [['lobby','Lobby'],['board','Brett'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger'],['aw','Awards']];
 
 function modPanel(S, C) {
   let h = `<div class="mp-scores">${[0,1].map(t => `<div class="mps" style="--tc:${TEAMC[t]}"><span>${esc(tn(C,t))}</span><b>${S.scores[t]}</b><div class="mpsb"><button data-cmd="${A({c:'score',team:t,d:-100})}">−100</button><button data-cmd="${A({c:'score',team:t,d:100})}">+100</button></div></div>`).join('')}</div>
@@ -565,6 +575,17 @@ const MP = {
     if (x.reveal) h += items[x.idx + 1] ? `<div class="row"><button class="b2" data-cmd="${A({c:'mpick',idx:x.idx + 1})}">Nächstes Bild →</button></div>` : '<p class="note">Das war das letzte Bild.</p>';
     return h;
   },
+  tee: (S, C) => {
+    const x = S.tee, n = C.tee.n, order = x.r % 2 ? [1, 0] : [0, 1];
+    let h = `<div class="mp-k">Duell ${x.r + 1} von ${Math.max(C.tee.rounds, x.r + 1)}</div>`;
+    h += order.map(t => { const ps = Object.entries(S.players).filter(([, p]) => p.team === t);
+      return `<div class="mp-card"><div><b style="color:${TEAMC[t]}">${esc(tn(C, t))}</b>${x.res ? '' : ' · Wer pustet?'}</div>
+        ${x.res ? `<div class="mp-a">${esc(S.players[x.p[t]]?.name || '–')}: <b>${x.c[t]} aus</b></div>` : `<div class="row">${ps.map(([c, p]) => `<button class="${x.p[t] === c ? 'on' : ''}" data-cmd="${A({c:'teep',team:t,cid:c})}">${esc(p.name)}</button>`).join('') || '<span class="note">Noch niemand angemeldet. Geht auch ohne Namen.</span>'}</div>
+        <div class="note">Wie viele Teelichter sind aus?</div><div class="mp-grid" style="--n:6">${[...Array(n + 1).keys()].map(i => `<button class="${x.c[t] === i ? 'on' : ''}" data-cmd="${A({c:'teec',team:t,n:i})}">${i}</button>`).join('')}</div>`}</div>`; }).join('');
+    if (!x.res) return h + `<div class="row"><button class="b1" data-cmd="${A({c:'teew'})}" ${x.c.includes(null) ? 'disabled' : ''}>Duell werten (+${C.tee.pts})</button></div><p class="note">Bei Gleichstand bekommen beide die Hälfte. Du kannst die Zahl ändern, bis du wertest.</p>`;
+    const last = x.r + 1 >= C.tee.rounds;
+    return h + `${last ? '<p class="note">Das war das letzte geplante Duell. Weiter zu „Zeichnen“ oder noch eins:</p>' : ''}<div class="row"><button class="${last ? '' : 'b2'}" data-cmd="${A({c:'teen'})}">${last ? 'Zusatz-Duell' : 'Nächstes Duell'} →</button></div>`;
+  },
   zeich: (S, C) => {
     const z = S.zeich, terms = C.zeich.terms, term = terms.length ? terms[z.ti % terms.length] : '– keine Begriffe –';
     const team = Object.entries(S.players).filter(([, p]) => p.team === z.team);
@@ -627,9 +648,10 @@ function startTV() {
   const freshDuell = idx => ({ idx, rev: {}, strikes: 0, open: false, buzz: null, awarded: null, won: 0, xflash: 0 });
   const freshMix = idx => ({ idx, run: false, t0: 0, el: 0, buzz: null, locked: [], found: [null, null], mark: [false, false], reveal: false, last: null });
   const freshMow = idx => ({ idx, open: false, votes: {}, reveal: false, res: null });
+  const freshTee = () => ({ r: 0, p: [null, null], c: [null, null], at: [0, 0], used: [], res: null });
   const freshAw = idx => ({ idx, open: false, votes: {}, tie: null, win: null, max: 0, total: 0, rt: 0, sum: false });
   const freshWer = idx => ({ idx, open: false, votes: {}, reveal: false, res: null, rt: 0 });
-  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {}, zeich: { team: 0, drawer: null, running: false, endsAt: 0, ti: 0, ep: 0, round: 0, done: [] }, mow: freshMow(0), wer: freshWer(0), aw: freshAw(0), awDone: {},
+  const freshState = (players = {}) => ({ screen: 'lobby', scores: [0, 0], players, used: {}, clue: null, duell: freshDuell(0), mix: freshMix(0), mixUsed: {}, zeich: { team: 0, drawer: null, running: false, endsAt: 0, ti: 0, ep: 0, round: 0, done: [] }, mow: freshMow(0), wer: freshWer(0), aw: freshAw(0), awDone: {}, tee: freshTee(),
     panto: { team: 0, running: false, endsAt: 0, ti: 0, round: 0 },
     finale: { phase: 'intro', bets: {}, answers: {}, judged: {} }, flash: null });
   let S = LS.get('wgs-state', null) || freshState();
@@ -708,6 +730,8 @@ function startTV() {
       if (x.buzz) v.msg = `🔔 ${x.buzz.name} war am schnellsten!`;
       else if (x.run) { v.kind = 'buzz'; v.locked = x.locked.includes(p.team); v.msg = v.locked ? 'Dein Team ist bei diesem Bild raus.' : 'Wer steckt drin? Buzzern!'; }
       else v.msg = x.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich geht’s los: Wer steckt im Bild?'; }
+    if (sc === 'tee') { const x = S.tee, on = teeTurn();
+      v.msg = x.res ? 'Schaut auf den Fernseher!' : x.p[on] === cid ? '🕯️ Du bist dran! Sag laut „Merry Christmas“ und puste so viele Teelichter aus wie möglich.' : x.p.includes(cid) ? (x.c[p.team] == null ? '🕯️ Mach dich bereit, du bist gleich dran!' : 'Geschafft! Jetzt ist das andere Team dran.') : 'Merry Christmas! 🕯️ Feuert euer Team an!'; }
     if (sc === 'zeich') { const z = S.zeich, dn = S.players[z.drawer]?.name || '';
       if (cid === z.drawer && z.running) { v.kind = 'draw'; v.term = C.zeich.terms.length ? C.zeich.terms[z.ti % C.zeich.terms.length] : ''; v.ti = z.ep; v.endsIn = z.endsAt - Date.now(); }
       else if (cid === z.drawer) v.msg = 'Du zeichnest gleich! ✏️ Halte dein Handy bereit.';
@@ -762,7 +786,7 @@ function startTV() {
     const k = S.clue;
     switch (m.c) {
       case 'go': stopSong(); if (m.screen === 'board') S.clue = null; if (m.screen !== S.screen) { S.panto.running = false; S.zeich.running = false; }
-        S.screen = m.screen; if (m.screen === 'zeich' && !S.players[S.zeich.drawer]) S.zeich.drawer = nextDrawer(S.zeich.team); break;
+        S.screen = m.screen; if (m.screen === 'zeich' && !S.players[S.zeich.drawer]) S.zeich.drawer = nextDrawer(S.zeich.team); if (m.screen === 'tee') teeFill(); break;
       case 'intro': stopSong(); S.screen = 'intro'; if (!introOk) setTimeout(() => { if (S.screen === 'intro') cmd({ c: 'go', screen: 'board' }); }, 2500); break;
       case 'score': S.scores[m.team] += Number(m.d) || 0; break;
       // Verbundene Handys bleiben; wer fälschlich fliegt, meldet sich beim nächsten Verbinden von selbst wieder an
@@ -806,6 +830,11 @@ function startTV() {
       case 'xgot': if (!S.zeich.running) return; S.scores[S.zeich.team] += Number(C.zeich.pts) || 0; S.zeich.round++; S.zeich.ti++; S.zeich.ep = Date.now(); SND.right(); break;
       case 'xskip': S.zeich.ti++; S.zeich.ep = Date.now(); break;
       case 'xstop': S.zeich.running = false; break;
+      case 'teep': if (S.tee.res || S.players[m.cid]?.team !== m.team) return; S.tee.p[m.team] = m.cid; break;
+      case 'teec': { const x = S.tee; if (x.res || !(m.n >= 0 && m.n <= C.tee.n)) return; x.c[m.team] = m.n; x.at[m.team] = Date.now(); if (m.n) SND.puff(); break; }
+      case 'teew': { const x = S.tee; if (x.res || x.c.includes(null)) return; const pts = Number(C.tee.pts) || 0, [a, b] = x.c;
+        x.res = a === b ? [Math.round(pts / 2), Math.round(pts / 2)] : a > b ? [pts, 0] : [0, pts]; x.res.forEach((v, t) => S.scores[t] += v); x.p.forEach(c => { if (c && !x.used.includes(c)) x.used.push(c); }); SND.fanfare(); break; }
+      case 'teen': { const x = S.tee; if (!x.res) return; S.tee = { ...freshTee(), r: x.r + 1, used: x.used }; teeFill(); break; }
       case 'aq': if (!C.awards[m.idx]) return; S.aw = freshAw(m.idx); break;
       case 'aopen': if (S.aw.win || C.awards[S.aw.idx]?.fix) return; S.aw.open = true; break;
       case 'areveal': { const a = S.aw, it = C.awards[a.idx]; if (!it || a.win || a.tie) return;
@@ -911,6 +940,14 @@ function startTV() {
         ${faces ? '<div class="mixrow">' + face(0) : ''}${has ? `<div class="mixpic"><canvas id="mixc"></canvas></div>` : `<div class="sub">${PICS[it.img] === 'loading' ? 'Bild wird geladen …' : 'Kein Bild gefunden. Wurde es auf diesem Laptop im Fragen-Editor hochgeladen?'}</div>`}${faces ? face(1) + '</div>' : ''}
         ${faces ? '' : `<div class="mixnames">${names}</div>`}<div class="mixbar">${bar}</div></section>`;
     },
+    tee: () => {
+      const x = S.tee, on = teeTurn(), n = C.tee.n, nm = t => S.players[x.p[t]]?.name || teamName(t);
+      const row = t => `<div class="teerow ${x.res ? (x.res[t] ? 'on' : '') : on === t ? 'on' : ''}" style="--tc:${TEAMC[t]}"><div class="who">${esc(teamName(t))}<b>${esc(nm(t))}</b></div>
+        <div class="lights">${[...Array(n).keys()].map(i => i < (x.c[t] || 0) ? `<span class="tl out"><i data-pop="${i * 120}" data-rt="${x.at[t]}"></i></span>` : '<span class="tl"><i></i></span>').join('')}</div><div class="num">${x.c[t] ?? '–'}</div></div>`;
+      const foot = x.res ? `<div class="res ok">${x.res[0] === x.res[1] ? `Gleichstand! +${x.res[0]} für beide` : `${esc(nm(x.res[0] ? 0 : 1))} gewinnt! +${Math.max(...x.res)} für ${esc(teamName(x.res[0] ? 0 : 1))}`}</div>`
+        : on < 0 ? '<div class="hint pulse">Und das Duell gewinnt …</div>' : `<div class="hint pulse">${esc(nm(on))}, sag „Merry Christmas“!</div>`;
+      return `<section class="center full"><div class="clue-head">Merry Christmas! 🕯️ Duell ${x.r + 1} von ${Math.max(C.tee.rounds, x.r + 1)}</div><div class="sub">Wer pustet beim „Merry Christmas“-Sagen mehr Teelichter aus?</div><div class="tees">${row(0)}${row(1)}</div>${foot}</section>`;
+    },
     zeich: () => {
       const z = S.zeich, dn = S.players[z.drawer]?.name;
       if (z.running) return `<section class="zeich"><div class="zbar"><span class="vteam" style="--tc:${TEAMC[z.team]}">${esc(teamName(z.team))} · ${esc(dn || '?')} zeichnet</span><span class="ztime" id="timer">${fmtT(z.endsAt - Date.now())}</span><span>Erraten: ${z.round}</span></div>
@@ -949,7 +986,7 @@ function startTV() {
     },
     aw: () => {
       const a = S.aw, it = C.awards[a.idx]; if (!it) return '<section class="center"><h2>Keine Awards angelegt</h2></section>';
-      if (a.sum) return `<section class="center"><h1 class="title" style="font-size:5vw">Die Awards des Abends 🏆</h1><div class="awsum">${C.awards.map((x, i) => S.awDone[i] ? `<div><span>${esc(x.t)}</span><b>${esc(S.awDone[i])}</b></div>` : '').join('')}</div></section>`;
+      if (a.sum) return `<section class="center full"><h1 class="title" style="font-size:5vw">Die Awards des Abends 🏆</h1><div class="awsum">${C.awards.map((x, i) => S.awDone[i] ? `<div><span>${esc(x.t)}</span><b>${esc(S.awDone[i])}</b></div>` : '').join('')}</div></section>`;
       let h;
       if (a.win) { const fl = ['#f4c64e', '#e63946', '#3fa0dc', '#3ccf7a', '#fff7e8'];
         h = `<div class="aww" data-pop="${AWPOP}" data-rt="${a.rt}">${esc(a.win)}${it.cnt && !it.fix ? `<small>${a.max} von ${a.total} Stimmen</small>` : ''}</div>
@@ -998,6 +1035,10 @@ function startTV() {
 
   // ---- Handy-Zeichnen: Striche vom Handy (nicht im Spielstand gespeichert) ----
   let DRAW = { ti: -1, strokes: new Map() }, drawQ = false;
+  // Teelichter: wer noch nicht gepustet hat, wird vorgeschlagen; das beginnende Team wechselt jede Runde
+  const nextTee = t => { const on = online(), ids = Object.keys(S.players).filter(c => S.players[c].team === t).sort((a, b) => on.has(b) - on.has(a)); return ids.find(c => !S.tee.used.includes(c)) || ids[0] || null; };
+  const teeFill = () => [0, 1].forEach(t => { if (!S.tee.res && S.players[S.tee.p[t]]?.team !== t) S.tee.p[t] = nextTee(t); });
+  const teeTurn = () => { const a = S.tee.r % 2; return S.tee.c[a] == null ? a : S.tee.c[1 - a] == null ? 1 - a : -1; };
   const nextDrawer = t => { const ids = Object.keys(S.players).filter(c => S.players[c].team === t); return ids.find(c => !S.zeich.done.includes(c)) || ids[0] || null; };
   function drawAdd(m) {
     if (DRAW.ti !== S.zeich.ep) DRAW = { ti: S.zeich.ep, strokes: new Map() };
@@ -1223,7 +1264,7 @@ function startEditor() {
     return h + '</div>';
   }
   function render() {
-    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['zeich','Zeichnen'],['mow','Mehr oder weniger'],['wer','Wer würde eher?'],['fin','Finale'],['aw','Awards']];
+    const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['mow','Mehr oder weniger'],['wer','Wer würde eher?'],['fin','Finale'],['aw','Awards']];
     let b = '';
     if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Reihen auf dem Brett (1–5, z. B. 4 = 100 bis 400)', 'rows', C.rows, 'number', 'min="1" max="5" data-rerender="1"')}</div></div>
       <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
@@ -1246,6 +1287,8 @@ function startEditor() {
         <p class="note">Originalfotos (freiwillig): Sie ploppen beim Auflösen links und rechts vom Mischbild auf.</p>
         <div class="mixfaces">${[['ia', it.a, 1], ['ib', it.b, 2]].map(([s, n, i]) => `<div class="mixface"><div class="mixthumb" data-img="${esc(it[s])}">${it[s] ? 'lädt …' : 'Kein Foto'}</div><label class="btn">Foto ${esc(n || 'Person ' + i)}<input type="file" accept="image/*" data-mixfile="${k}" data-slot="${s}" hidden></label></div>`).join('')}</div></div></div></div>`).join('')
       + `<div class="row"><button class="b2" data-act="madd">+ Bild hinzufügen</button></div>`;
+    if (TAB === 'tee') b = `<div class="box"><p class="note">Pro Duell tritt eine Person aus jedem Team an. Sie sagt „Merry Christmas“ und pustet damit so viele Teelichter aus wie möglich. Du zählst und tippst die Zahl ein. Bei Gleichstand bekommen beide Teams die Hälfte.</p>
+      <div class="grid2">${fld('Teelichter in der Reihe (höchstens 20)', 'tee.n', C.tee.n, 'number', 'min="1" max="20"')}${fld('Punkte pro gewonnenem Duell', 'tee.pts', C.tee.pts, 'number', 'min="0" step="10"')}${fld('Anzahl Duelle', 'tee.rounds', C.tee.rounds, 'number', 'min="1"')}</div></div>`;
     if (TAB === 'zeich') b = `<div class="box"><p class="note">Eine Person zeichnet den Begriff mit dem Finger auf dem Handy, die Zeichnung erscheint live auf dem Fernseher, das eigene Team rät.</p>
       <div class="grid2">${fld('Sekunden pro Runde', 'zeich.sec', C.zeich.sec, 'number')}${fld('Punkte pro erratenem Begriff', 'zeich.pts', C.zeich.pts, 'number')}</div>
       <label class="fld">Begriffe, einer pro Zeile (gut malbar!)<textarea data-p="zeich.terms" data-kind="lines" style="min-height:320px">${esc(C.zeich.terms.join('\n'))}</textarea></label></div>`;
@@ -1327,7 +1370,7 @@ function startEditor() {
 // ======================= Startseite =======================
 function startHome() {
   $('#app').innerHTML = `<div class="wrap start"><h1>Die große<br>Weihnachts-Gameshow</h1>
-    <p class="sub" style="font-size:18px;max-width:60ch">Jeopardy-Brett, Pantomime, Familien-Duell, „Wer steckt drin?“, Handy-Zeichnen, „Mehr oder weniger?“, „Wer würde eher?“ und ein Finale mit Einsatz. Gebuzzert wird mit dem Handy.</p>
+    <p class="sub" style="font-size:18px;max-width:60ch">Jeopardy-Brett, Pantomime, Familien-Duell, „Wer steckt drin?“, Teelichter-Pusten, Handy-Zeichnen, „Mehr oder weniger?“, „Wer würde eher?“ und ein Finale mit Einsatz. Gebuzzert wird mit dem Handy.</p>
     <div class="cards">
       <a class="card" href="?rolle=tv"><b>Show starten</b><span>Auf dem Laptop am Fernseher öffnen. Zeigt Brett, Punkte und die QR-Codes für die Handys.</span></a>
       <a class="card" href="?rolle=editor"><b>Fragen bearbeiten</b><span>Kategorien, Fragen, Song-Links, Duell-Antworten, Pantomime-Begriffe, Teamnamen und PIN.</span></a>
