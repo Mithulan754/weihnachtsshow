@@ -261,7 +261,7 @@ let SEND = () => {};
 const DEFAULT = {
   teams: [{ name: 'Team Afronation' }, { name: 'Team Pantex' }],
   pin: '2412',
-  ver: 4,
+  ver: 5,
   rows: 4,
   duellX: 2,
   jeopardy: [
@@ -321,7 +321,7 @@ const DEFAULT = {
     { q: 'Wie hoch liegt der Bahnhof Jungfraujoch?', ref: '3500 m ü. M.', dir: 'weniger', a: '3454 m ü. M.' },
     { q: 'Wie viel hat „Kevin – Allein zu Haus“ weltweit im Kino eingespielt?', ref: '500 Millionen Dollar', dir: 'weniger', a: 'rund 476 Millionen Dollar' },
     { q: 'Wie hoch spritzt der Jet d’eau in Genf?', ref: '100 m', dir: 'mehr', a: 'rund 140 m' }] },
-  media: { intro: 'intro.mp4', panto: 'pantomime.mp4', pantoVol: 30 },
+  media: { intro: 'intro.mp4', panto: 'kiru-timer.mp4', pantoVol: 30 },
   finale: { cat: 'Schweizer Erfindungen', q: 'Welcher Schweizer erfand 1875 die Milchschokolade?', a: 'Daniel Peter (mit Kondensmilch von Henri Nestlé)' }
 };
 const TYPES = [['normal','Normale Fragen'],['emoji','Emoji-Rätsel'],['schaetzen','Schätzfragen'],['song','Song-Intro'],['bild','Bilder-Rätsel'],['rf','Richtig oder falsch']];
@@ -378,7 +378,8 @@ function normalize(c) {
     const NEW = { Schweiz: 'bild', Weihnachten: 'rf' };
     out.jeopardy = out.jeopardy.map(cat => OLD[cat.name] && cat.type === 'normal' && cat.clues.map(x => x.q).join('|') === OLD[cat.name] ? normalize({ ver: 4, jeopardy: [d.jeopardy.find(x => x.type === NEW[cat.name])] }).jeopardy[0] : cat);
   }
-  out.ver = 4;
+  if (!(Number(c.ver) >= 5) && out.media.panto === 'pantomime.mp4') out.media = { ...out.media, panto: d.media.panto };
+  out.ver = 5;
   return out;
 }
 const loadContent = () => normalize(LS.get('wgs-content', null));
@@ -730,7 +731,7 @@ function startTV() {
 
   // ---- Videos (Intro & Pantomime) ----
   const VI = $('#vintro'), VP = $('#vpanto');
-  let introOk = true, pantoOk = false, pvShown = false, pvTimer = 0, pvHide = 0, lastIntroSrc = '', lastPantoSrc = '';
+  let introOk = true, pantoOk = false, pvShown = false, pvHide = 0, lastIntroSrc = '', lastPantoSrc = '';
   function loadVideos() {
     if (C.media.intro !== lastIntroSrc) { lastIntroSrc = C.media.intro; introOk = !!C.media.intro; if (introOk) { VI.src = C.media.intro; VI.load(); } }
     if (C.media.panto !== lastPantoSrc) { lastPantoSrc = C.media.panto; pantoOk = false; if (C.media.panto) { VP.src = C.media.panto; VP.load(); } }
@@ -744,18 +745,17 @@ function startTV() {
     if (on && introOk) { if (!VI.classList.contains('show')) { VI.currentTime = 0; VI.volume = 1; VI.play().catch(() => {}); VI.classList.add('show'); } }
     else if (VI.classList.contains('show')) { VI.pause(); VI.classList.remove('show'); }
   }
-  // Das Video endet genau mit der Rundenzeit: bei kürzeren Runden startet es mittendrin, bei längeren wartet es am ersten Bild.
+  // Ist das Video kürzer als die Runde, läuft es als Schleife. Ist es länger, startet es mittendrin und endet genau mit der Rundenzeit.
   function pvStart() {
-    clearTimeout(pvTimer); clearTimeout(pvHide);
+    clearTimeout(pvHide);
     if (!pantoOk) return;
     const dur = VP.duration, sec = C.panto.sec;
     VP.pause(); VP.currentTime = sec >= dur ? 0 : dur - sec;
     pvShown = true; VP.classList.add('show');
-    if (sec > dur) pvTimer = setTimeout(() => VP.play().catch(() => {}), (sec - dur) * 1000);
-    else VP.play().catch(() => {});
+    VP.loop = dur < sec; VP.play().catch(() => {});
   }
   function pvStop(delay) {
-    clearTimeout(pvTimer); clearTimeout(pvHide);
+    clearTimeout(pvHide);
     const off = () => { VP.pause(); VP.classList.remove('show'); pvShown = false; lastHTML = ''; render(); };
     if (delay) pvHide = setTimeout(off, delay); else if (pvShown) off();
   }
@@ -1366,7 +1366,7 @@ function startEditor() {
     let b = '';
     if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Reihen auf dem Brett (1–5, z. B. 4 = 100 bis 400)', 'rows', C.rows, 'number', 'min="1" max="5" data-rerender="1"')}</div></div>
       <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
-      <p class="note">Das Pantomime-Video endet immer genau mit der Rundenzeit. Fehlt eine Datei, läuft die Show ohne Video weiter.</p>
+      <p class="note">Ist das Pantomime-Video kürzer als die Runde, läuft es in Schleife. Ist es länger, endet es genau mit der Rundenzeit. Fehlt eine Datei, läuft die Show ohne Video weiter.</p>
       <p class="note">Alles wird automatisch in diesem Browser gespeichert. Öffnest du die Show am Abend auf einem anderen Gerät: hier „Datei herunterladen“ und dort „Datei laden“.</p></div>`;
     if (TAB === 'jeo') b = C.jeopardy.map((cat, ci) => `<div class="box"><div class="grid2">${fld('Kategorie ' + (ci + 1), `jeopardy.${ci}.name`, cat.name)}<label class="fld">Art der Kategorie<select data-p="jeopardy.${ci}.type" data-rerender="1">${TYPES.map(([k, l]) => `<option value="${k}" ${cat.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
       ${cat.type === 'song' ? '<p class="note">YouTube-Link einfügen und die Startsekunde wählen (z. B. 0 fürs Intro). Ohne Link spielst du das Lied selbst ab.</p>' : ''}${cat.type === 'schaetzen' ? '<p class="note">Beide Teams tippen eine Zahl, das nähere Team bekommt die Punkte automatisch.</p>' : ''}${cat.type === 'rf' ? '<p class="note">Beide Teams tippen am Handy „richtig“ oder „falsch“. Jedes Team mit der richtigen Lösung bekommt die Punkte automatisch.</p>' : ''}${cat.type === 'bild' ? '<p class="note">Pro Feld ein Foto hochladen (z. B. ein Ort aus euren Ferien). Die Fotos bleiben nur in diesem Browser, nicht im Internet. Gebuzzert wird wie bei normalen Fragen.</p>' : ''}

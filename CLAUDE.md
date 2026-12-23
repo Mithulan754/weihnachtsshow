@@ -47,11 +47,12 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 - Show war mit ca. 1,5 h Spielzeit zu lang (Abend 2 h inkl. Essen und Wichteln) und das Brett entschied fast alles. Deshalb: Brett 4 Reihen (`C.rows`, 100–400), Duell 3 Fragen, Mehr/Weniger 6 Fragen, Wer würde eher? 5 Fragen; nach dem Brett doppelte Punkte (Duell `C.duellX` = 2, Pantomime/Zeichnen/Mehr-Weniger 200, Wer steckt drin? 800 Start).
 - Teams heißen passend zum Intro **Team Afronation** (Team 1, rot) und **Team Pantex** (Team 2, blau).
-- `C.ver` = 4 (2: Länge/Punkte, 3: Teamnamen, 4: neue Brett-Kategorien, nur wenn „Schweiz“/„Weihnachten“ unverändert): `normalize()` stellt ältere gespeicherte Stände um, aber nur Werte, die noch dem alten Standard entsprechen. Bei künftigen Standard-Änderungen `ver` erhöhen und genauso migrieren, sonst sieht der Show-Laptop die neuen Standards nicht.
+- `C.ver` = 5 (5: neues Pantomime-Video; 2: Länge/Punkte, 3: Teamnamen, 4: neue Brett-Kategorien, nur wenn „Schweiz“/„Weihnachten“ unverändert): `normalize()` stellt ältere gespeicherte Stände um, aber nur Werte, die noch dem alten Standard entsprechen. Bei künftigen Standard-Änderungen `ver` erhöhen und genauso migrieren, sonst sieht der Show-Laptop die neuen Standards nicht.
 
 ## Videos
 
-- `pantomime.mp4` (Kiru als betrunkener Wichtel, 58,6 s, 1080p, 9 MB; aus 4K-Original gekürzt, die letzte Sekunde mit Rücksprung entfernt). Das Video wird so gestartet, dass sein **Ende exakt mit dem Rundenende** zusammenfällt (`pvStart()`): bei kürzeren Runden mittendrin, bei längeren wartet es am ersten Bild. Lautstärke 30 % (Editor: Allgemein → Videos).
+- `kiru-timer.mp4` (Kiru schläft im Auto, 12,6 s, 1,8 MB, seit Dez. 2026 das Pantomime-Video): läuft als **Schleife**, solange die Runde dauert (`pvStart()`, `VP.loop`). Der Übergang ist schon ins Video eingerechnet (0,5 s Überblendung Ende → Anfang). Original `Kiru_Timer.MP4` liegt nur lokal, nicht committen.
+- `pantomime.mp4` (früheres Pantomime-Video, nicht mehr verwendet; Kiru als betrunkener Wichtel, 58,6 s, 1080p, 9 MB; aus 4K-Original gekürzt, die letzte Sekunde mit Rücksprung entfernt). Ist ein Video länger als die Runde, startet es mittendrin, sodass sein **Ende exakt mit dem Rundenende** zusammenfällt. Lautstärke 30 % (Editor: Allgemein → Videos).
 - `intro.mp4` (45 s, 720p, 21 MB, von Mithulan in Google Flow erstellt, Dez. 2026): Schweizer Dorf, Mithulan als Weihnachtsmann, Stadion, Vorstellung Team Pantex und Team Afronation, Logo „Christmas Escalation 2026 · Swiss Edition“. Ausgelöst über „▶ Intro abspielen“ in der Lobby; danach automatisch zum Brett; Leertaste überspringt; fehlt die Datei, geht es nach 2,5 s zum Brett.
 - Große Videos vor dem Commit verkleinern, z. B.:
   `ffmpeg -i in.mp4 -vf scale=1920:1080 -c:v libx264 -preset veryfast -crf 25 -c:a aac -b:a 96k -movflags +faststart out.mp4` (Ziel unter 25 MB).
