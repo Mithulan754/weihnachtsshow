@@ -1,6 +1,6 @@
 # Weihnachts-Gameshow – Übergabe für Claude Code
 
-Gameshow für eine Familien-Weihnachtsfeier in der Schweiz (Dezember 2026). Mithulan moderiert und spielt nicht mit; 7 Spieler in **2 Teams** (4 gegen 3). Abend ca. 2 Stunden inkl. Essen und Wichteln.
+Gameshow für eine Familien-Weihnachtsfeier in der Schweiz (Dezember 2026). Mithulan moderiert und spielt nicht mit; 7 Spieler in **2 Teams** (Pantex 4, Afronation 3; dazu steht ein Baby ohne Handy in der Aufstellung von Afronation). Abend ca. 2 Stunden inkl. Essen und Wichteln.
 Kommuniziere mit Mithulan auf **Deutsch**. Alle Texte in der Oberfläche sind Deutsch.
 
 Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`, Root). Jeder Push auf `main` ist nach 1–2 Minuten online.
@@ -27,8 +27,9 @@ Live: https://mithulan754.github.io/weihnachtsshow/ (GitHub Pages, Branch `main`
 
 ## Spielablauf und Bildschirme (`S.screen`)
 
-`lobby` → `intro` → `board`/`clue` (Jeopardy, 5 Kategorien × `C.rows`) → `td` → `duell` → `panto` → `mix` → `tee` → `zeich` → `bau` → `mow` → `wer` → `finale` → `sieger` → `rad` → `aw` (Awards)
+`lobby` → `intro` → `teams` → `board`/`clue` (Jeopardy, 5 Kategorien × `C.rows`) → `td` → `duell` → `panto` → `mix` → `tee` → `zeich` → `bau` → `mow` → `wer` → `finale` → `sieger` → `rad` → `aw` (Awards)
 
+- **Teamaufstellung** (`teams`, nach dem Intro): zeigt die Namen aus `C.teams[t].members` (Editor → Allgemein), ✓ wenn ein verbundenes Handy mit gleichem Namen im richtigen Team ist, QR-Code solange jemand fehlt. Namen mit 👶 zählen als „ohne Handy“ und werden nicht erwartet. Ohne Namen geht es nach dem Intro direkt zum Brett (`nachIntro`). Die echten Namen stehen bewusst nur im Browser des Show-Laptops, nicht in `DEFAULT` (öffentliches Repo).
 - **Buzzer beim Brett:** Beim Öffnen einer Karte sofort frei (`pick` setzt `open: true`, auch Schätzen und Richtig/Falsch; Wunsch nach der Generalprobe 23.12.2026). Bei einer **falschen Antwort bekommt das andere Team die vollen Punkte** und die Karte ist vorbei (Lösung wird gezeigt); so lohnt blindes Buzzern nicht (Wunsch Mithulan).
 - **Jeopardy:** Kategorien vom Typ `normal`, `emoji`, `schaetzen` (beide Teams tippen eine Zahl, das nähere gewinnt automatisch), `song` (YouTube-Link mit Start/Dauer; Links müssen noch eingetragen werden), `bild` (Foto aus IndexedDB, `clues[].img` = ID, gebuzzert wie normal; Standard „Wo war das?“: Fotos von Orten aus gemeinsamen Ferien/Familienfesten, lädt Mithulan hoch; Kinderfotos verworfen, weil die Mitspieler sie selbst liefern müssten) und `rf` (Richtig oder falsch: beide Teams tippen am Handy, Lösung in `clues[].r`, jedes richtige Team bekommt die Punkte). Standard-Brett (Dez. 2026): Song-Intro, Schätzfragen, Wo war das?, Emoji-Rätsel, Richtig oder falsch? (ersetzen „Schweiz“ und „Weihnachten“). `allImgIds(C)` sammelt alle lokalen Bilder für Laden und Export.
 - **Christmas-Touchdown** (`td`): Markierung auf dem Boden, Person A stützt Person B, B legt einen Gegenstand so weit wie möglich dahinter ab, ohne die Markierung zu übertreten. Moderator misst und tippt cm auf einem Ziffernfeld ein oder „Ungültig“. `C.td.tries` = 3 Runden (je ein Versuch pro Team, damit 3 Personen pro Team ablegen), das beginnende Team wechselt (`tdTurn`), bester Versuch zählt, Sieger `C.td.pts` (600), Gleichstand je die Hälfte. `S.td.log[team]` = Versuche `{a, b, cm}` (cm 0 = ungültig).

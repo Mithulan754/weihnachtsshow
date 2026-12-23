@@ -49,6 +49,8 @@ button.ok{background:var(--ok);color:#06210f}button.no{background:var(--no);colo
 .tcol h3{margin:0 0 1.2vh;font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:1.8vw;color:var(--tc)}
 .tcol ul{margin:0;padding:0;list-style:none;font-size:1.7vw;font-weight:800;display:grid;gap:.6vh}
 .tcol li.off{opacity:.4}.tcol li.empty{opacity:.5;font-weight:400}
+.lineup{display:flex;gap:3vw;align-items:center;justify-content:center;width:100%}.lucol{flex:1 1 0;max-width:36vw;border:.35vw solid var(--tc);border-radius:1.6vw;background:#00000055;box-shadow:0 0 2.5vw var(--tc);padding:2.4vh 2vw;display:grid;gap:1.4vh;justify-items:center}.lucol h2{color:var(--tc);font-size:2.8vw!important}
+.lun{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:min(3vw,calc(38vh / var(--n)));line-height:1.2;overflow-wrap:anywhere;animation:facepop .6s both}.lun small{font-family:Nunito;font-weight:900;font-size:.55em;color:var(--ok);margin-left:.5em}.luqr{display:grid;justify-items:center;gap:1.4vh;font-weight:800;font-size:1.2vw;max-width:16vw}.luqr .qr img,.luqr .qr canvas{width:13vw!important;height:13vw!important}
 .lobby-r{display:grid;justify-items:center;gap:1.4vh}
 .qr:empty{display:none}.qr{background:var(--cream);padding:1.1vw;border-radius:1.4vw;box-shadow:0 1vw 3vw #00000077;line-height:0}
 .qr img,.qr canvas{display:block;width:21vw!important;height:21vw!important;image-rendering:pixelated}
@@ -264,7 +266,7 @@ let SEND = () => {};
 
 // ======================= Standard-Inhalte =======================
 const DEFAULT = {
-  teams: [{ name: 'Team Afronation' }, { name: 'Team Pantex' }],
+  teams: [{ name: 'Team Afronation', members: [] }, { name: 'Team Pantex', members: [] }],
   pin: '2412',
   ver: 6,
   rows: 4,
@@ -337,7 +339,7 @@ function normalize(c) {
   const d = clone(DEFAULT);
   c = (c && typeof c === 'object') ? c : {};
   const out = { ...d, ...c };
-  out.teams = [0, 1].map(t => ({ name: String(c.teams?.[t]?.name ?? d.teams[t].name) }));
+  out.teams = [0, 1].map(t => ({ name: String(c.teams?.[t]?.name ?? d.teams[t].name), members: (Array.isArray(c.teams?.[t]?.members) ? c.teams[t].members : []).map(x => String(x ?? '').trim()).filter(Boolean) }));
   out.pin = String(c.pin ?? d.pin);
   out.jeopardy = (Array.isArray(c.jeopardy) && c.jeopardy.length ? c.jeopardy : d.jeopardy).slice(0, 6).map((cat, ci) => ({
     name: String(cat.name ?? ''), type: TYPES.some(t => t[0] === cat.type) ? cat.type : 'normal',
@@ -537,7 +539,9 @@ const SND = {
 // ======================= Moderator-Panel (Handy & Laptop) =======================
 const dPts = (C, a) => a.p * (Number(C.duellX) || 1);
 function duellPot(S, C) { const Q = C.duell[S.duell.idx]; if (!Q) return 0; return Q.a.reduce((s, a, k) => s + (S.duell.rev[k] === 'p' ? dPts(C, a) : 0), 0); }
-const NAV = [['lobby','Lobby'],['board','Brett'],['td','Touchdown'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['bau','Treestack'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger'],['rad','Bestrafung'],['aw','Awards']];
+// Nach dem Intro: Teamaufstellung, falls im Editor Namen eingetragen sind, sonst direkt das Brett
+const nachIntro = C => C.teams.some(t => t.members.length) ? 'teams' : 'board';
+const NAV = [['lobby','Lobby'],['teams','Teams'],['board','Brett'],['td','Touchdown'],['duell','Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['bau','Treestack'],['mow','Mehr/Weniger'],['wer','Wer würde eher?'],['finale','Finale'],['sieger','Sieger'],['rad','Bestrafung'],['aw','Awards']];
 
 // Christmas-Touchdown: Versuche wechseln ab (1-2, 2-1, …); gibt Team des nächsten Versuchs zurück, -1 = alle fertig
 const tdTurn = (S, C) => { const x = S.td, n = x.log[0].length + x.log[1].length; if (n >= C.td.tries * 2) return -1; const r = Math.floor(n / 2); return (n + r) % 2; };
@@ -554,8 +558,9 @@ function modPanel(S, C) {
 }
 const MP = {
   lobby: (S, C) => { const ps = Object.values(S.players); return `<div class="mp-card"><div class="mp-k">Angemeldet: ${ps.length} Spieler</div>${[0,1].map(t => `<div><b style="color:${TEAMC[t]}">${esc(tn(C,t))}:</b> ${ps.filter(p => p.team === t).map(p => esc(p.name)).join(', ') || '–'}</div>`).join('')}</div>
-    <p class="note">In der Lobby dürfen alle zum Testen buzzern. Wenn alle drin sind:</p><div class="row"><button class="b2" data-cmd="${A({c:'intro'})}">▶ Intro abspielen</button><button class="b1" data-cmd="${A({c:'go',screen:'board'})}">Direkt zum Brett</button></div><p class="note">Nach dem Intro geht es automatisch zum Brett.</p>`; },
-  intro: () => `<div class="mp-card"><div class="mp-k">Das Intro läuft auf dem Fernseher 🎬</div><div class="note">Danach geht es automatisch zum Brett.</div></div><div class="row"><button data-cmd="${A({c:'go',screen:'board'})}">Intro überspringen</button></div>`,
+    <p class="note">In der Lobby dürfen alle zum Testen buzzern. Wenn alle drin sind:</p><div class="row"><button class="b2" data-cmd="${A({c:'intro'})}">▶ Intro abspielen</button><button class="b1" data-cmd="${A({c:'go',screen:'board'})}">Direkt zum Brett</button></div><p class="note">Nach dem Intro ${nachIntro(C) === 'teams' ? 'erscheint automatisch die Teamaufstellung' : 'geht es automatisch zum Brett'}.</p>`; },
+  teams: (S, C) => `<p class="note">${nachIntro(C) === 'teams' ? 'Der Fernseher zeigt, wer in welchem Team ist. Ein ✓ heißt: Das Handy ist im richtigen Team angemeldet.' : 'Noch keine Namen eingetragen. Im Fragen-Editor unter „Allgemein“ hinzufügen (auf dem Show-Laptop).'}</p><div class="row"><button class="b2" data-cmd="${A({c:'go',screen:'board'})}">Weiter zum Brett →</button></div>`,
+  intro: (S, C) => `<div class="mp-card"><div class="mp-k">Das Intro läuft auf dem Fernseher 🎬</div><div class="note">Danach ${nachIntro(C) === 'teams' ? 'kommt automatisch die Teamaufstellung' : 'geht es automatisch zum Brett'}.</div></div><div class="row"><button data-cmd="${A({c:'go',screen:nachIntro(C)})}">Intro überspringen</button></div>`,
   board: (S, C) => `<p class="note">Frage antippen, um sie auf dem Fernseher zu öffnen.</p><div class="mp-grid" style="--n:${C.jeopardy.length}">${C.jeopardy.map(c => `<div>${esc(c.name)}</div>`).join('')}${rowsOf(C).map(i => C.jeopardy.map((c, ci) => `<button class="${S.used[ci + '-' + i] ? 'used' : ''}" data-cmd="${A({c:'pick',ci,i})}">${c.clues[i].v}</button>`).join('')).join('')}</div>`,
   clue: (S, C) => {
     const k = S.clue; if (!k) return ''; const cat = C.jeopardy[k.ci], cl = cat.clues[k.i];
@@ -766,8 +771,8 @@ function startTV() {
     if (C.media.panto !== lastPantoSrc) { lastPantoSrc = C.media.panto; pantoOk = false; if (C.media.panto) { VP.src = C.media.panto; VP.load(); } }
     VP.volume = Math.max(0, Math.min(1, (Number(C.media.pantoVol) || 0) / 100));
   }
-  VI.addEventListener('error', () => { introOk = false; if (S.screen === 'intro') { lastHTML = ''; render(); setTimeout(() => { if (S.screen === 'intro') cmd({ c: 'go', screen: 'board' }); }, 2500); } });
-  VI.addEventListener('ended', () => { if (S.screen === 'intro') cmd({ c: 'go', screen: 'board' }); });
+  VI.addEventListener('error', () => { introOk = false; if (S.screen === 'intro') { lastHTML = ''; render(); setTimeout(() => { if (S.screen === 'intro') cmd({ c: 'go', screen: nachIntro(C) }); }, 2500); } });
+  VI.addEventListener('ended', () => { if (S.screen === 'intro') cmd({ c: 'go', screen: nachIntro(C) }); });
   VP.addEventListener('loadedmetadata', () => { pantoOk = VP.duration > 0; });
   VP.addEventListener('error', () => { pantoOk = false; });
   function showIntro(on) {
@@ -795,6 +800,7 @@ function startTV() {
     if (!p) return { ...base, kind: 'join' };
     const v = { ...base, me: { name: p.name, team: p.team }, kind: 'wait', msg: 'Schaut auf den Fernseher 📺' };
     const sc = S.screen;
+    if (sc === 'teams') v.msg = `Du spielst für ${teamName(p.team)}! Falsches Team? Unten ändern.`;
     if (sc === 'lobby' || sc === 'board') { v.kind = 'buzz'; v.msg = sc === 'lobby' ? 'Teste deinen Buzzer!' : 'Gleich geht’s weiter. Buzzer-Test erlaubt.'; }
     if (sc === 'clue' && S.clue) { const k = S.clue, cat = C.jeopardy[k.ci];
       if (cat.type === 'rf') { if (k.open && !k.reveal) { v.kind = 'rf'; v.q = clueOf(k).q; v.mine = k.est[p.team]?.v ?? null; } else v.msg = k.reveal ? 'Aufgelöst. Schaut auf den Fernseher!' : 'Gleich: richtig oder falsch?'; }
@@ -868,8 +874,9 @@ function startTV() {
     const k = S.clue;
     switch (m.c) {
       case 'go': stopSong(); if (m.screen === 'board') S.clue = null; if (m.screen !== S.screen) { S.panto.running = false; S.zeich.running = false; S.bau.running = false; }
+        if (m.screen === 'teams' && S.screen !== 'teams') S.teamsAt = Date.now();
         S.screen = m.screen; if (m.screen === 'zeich' && !S.players[S.zeich.drawer]) S.zeich.drawer = nextDrawer(S.zeich.team); if (m.screen === 'tee') teeFill(); if (m.screen === 'td' && !S.td.res && !S.td.b) tdFill(); break;
-      case 'intro': stopSong(); S.screen = 'intro'; if (!introOk) setTimeout(() => { if (S.screen === 'intro') cmd({ c: 'go', screen: 'board' }); }, 2500); break;
+      case 'intro': stopSong(); S.screen = 'intro'; if (!introOk) setTimeout(() => { if (S.screen === 'intro') cmd({ c: 'go', screen: nachIntro(C) }); }, 2500); break;
       case 'score': S.scores[m.team] += Number(m.d) || 0; break;
       // Verbundene Handys bleiben; wer fälschlich fliegt, meldet sich beim nächsten Verbinden von selbst wieder an
       case 'clean': { const on = online(); S.players = Object.fromEntries(Object.entries(S.players).filter(([c]) => on.has(c))); break; }
@@ -993,6 +1000,12 @@ function startTV() {
         <div class="lobby-r"><div class="qr" id="qr1"></div><div class="joinurl">${esc(urlFor('spieler'))}</div><div class="code">Raumcode <b>${CODE}</b></div>
         ${TEST ? `<div class="testlinks"><a href="${esc(urlFor('spieler'))}" target="_blank" rel="noopener">+ Spieler-Tab</a><a href="${esc(urlFor('mod'))}" target="_blank" rel="noopener">+ Moderator-Tab (PIN ${esc(C.pin)})</a></div>` : ''}
         <div class="modqr"><div class="qr" id="qr2"></div><div><b>Moderator</b><br>Nur für die Spielleitung, mit PIN.</div></div></div></section>`;
+    },
+    teams: () => {
+      const on = online(), norm = x => x.trim().toLowerCase(), da = (n, t) => Object.entries(S.players).some(([c, p]) => p.team === t && on.has(c) && norm(p.name) === norm(n));
+      const alle = C.teams.every((x, t) => x.members.every(n => n.includes('👶') || da(n, t))) && C.teams.some(x => x.members.length);
+      const col = t => { const ms = C.teams[t].members; return `<div class="lucol" style="--tc:${TEAMC[t]};--n:${Math.max(4, ms.length)}"><h2>${esc(teamName(t))}</h2>${ms.map((n, i) => `<div class="lun" data-pop="${500 + (i * 2 + t) * 350}" data-rt="${S.teamsAt || 0}">${esc(n)}${da(n, t) ? '<small>✓</small>' : ''}</div>`).join('') || '<div class="sub">Noch keine Namen eingetragen</div>'}</div>`; };
+      return `<section class="center full"><h1 class="title" style="font-size:4.6vw">Die Teams</h1><div class="lineup">${col(0)}${alle ? '' : `<div class="luqr"><div class="qr" id="qr1"></div><span>Scannen und in deinem Team anmelden!</span></div>`}${col(1)}</div></section>`;
     },
     board: () => { const J = C.jeopardy; return `<section class="board" style="--n:${J.length};--rows:${rowsOf(C).length}">${J.map(c => `<div class="bh">${esc(c.name)}</div>`).join('')}${rowsOf(C).map(i => J.map((c, ci) => { const u = S.used[ci + '-' + i]; return `<button class="cell ${u ? 'used' : ''}" data-cmd="${A({c:'pick',ci,i})}" aria-label="${esc(c.name)} ${c.clues[i].v}">${u ? '' : c.clues[i].v}</button>`; }).join('')).join('')}</section>`; },
     clue: () => {
@@ -1243,7 +1256,7 @@ function startTV() {
     if (e.target.closest('input,textarea,select') || e.repeat) return;
     const k = e.key.toLowerCase();
     if (k === 's') { drawerOpen = !drawerOpen; render(); }
-    if (k === ' ' && S.screen === 'intro') { e.preventDefault(); cmd({ c: 'go', screen: 'board' }); }
+    if (k === ' ' && S.screen === 'intro') { e.preventDefault(); cmd({ c: 'go', screen: nachIntro(C) }); }
     if (k === 'f') { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (x) {} }
     if (k === 'a' || k === 'l') { audioInit(); buzz({ name: 'Taste ' + k.toUpperCase(), team: k === 'a' ? 0 : 1 }); }
   });
@@ -1421,7 +1434,8 @@ function startEditor() {
   function render() {
     const tabs = [['allg','Allgemein'],['jeo','Jeopardy-Brett'],['td','Touchdown'],['duell','Familien-Duell'],['panto','Pantomime'],['mix','Wer steckt drin?'],['tee','Teelichter'],['zeich','Zeichnen'],['bau','Treestack'],['mow','Mehr oder weniger'],['wer','Wer würde eher?'],['fin','Finale'],['rad','Bestrafung'],['aw','Awards']];
     let b = '';
-    if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1), `teams.${t}.name`, C.teams[t].name)).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Reihen auf dem Brett (1–5, z. B. 4 = 100 bis 400)', 'rows', C.rows, 'number', 'min="1" max="5" data-rerender="1"')}</div></div>
+    if (TAB === 'allg') b = `<div class="box"><div class="grid2">${[0,1].map(t => fld('Name Team ' + (t + 1) + (t ? ' (blau)' : ' (rot)'), `teams.${t}.name`, C.teams[t].name)).join('')}${[0,1].map(t => `<label class="fld">Spieler in ${esc(C.teams[t].name)}, einer pro Zeile<textarea data-p="teams.${t}.members" data-kind="lines" style="min-height:130px">${esc(C.teams[t].members.join('\n'))}</textarea></label>`).join('')}${fld('Moderator-PIN', 'pin', C.pin)}${fld('Reihen auf dem Brett (1–5, z. B. 4 = 100 bis 400)', 'rows', C.rows, 'number', 'min="1" max="5" data-rerender="1"')}</div></div>
+      <div class="box"><p class="note">Die Spielernamen erscheinen nach dem Intro auf dem Fernseher. Wer ohne Handy dabei ist (z. B. ein Baby), bekommt ein 👶 hinter den Namen, dann wartet die Anzeige nicht auf eine Anmeldung.</p></div>
       <div class="box"><h3>Videos</h3><div class="grid2">${fld('Intro-Video (Dateiname im Repository)', 'media.intro', C.media.intro)}${fld('Pantomime-Video (Dateiname)', 'media.panto', C.media.panto)}${fld('Lautstärke Pantomime-Video (0–100)', 'media.pantoVol', C.media.pantoVol, 'number', 'min="0" max="100"')}</div>
       <p class="note">Ist das Pantomime-Video kürzer als die Runde, läuft es in Schleife. Ist es länger, endet es genau mit der Rundenzeit. Fehlt eine Datei, läuft die Show ohne Video weiter.</p>
       <p class="note">Alles wird automatisch in diesem Browser gespeichert. Öffnest du die Show am Abend auf einem anderen Gerät: hier „Datei herunterladen“ und dort „Datei laden“.</p></div>`;
